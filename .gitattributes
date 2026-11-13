@@ -1,0 +1,6 @@
+# Todos los archivos de texto con saltos de línea LF (evita problemas de CRLF dentro de Docker en Windows)
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
