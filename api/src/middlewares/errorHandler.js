@@ -1,24 +1,26 @@
 import { AppError } from '../utils/AppError.js';
 
-// Middleware centralizado de errores (RT-B05). Todo error termina aquí con el formato único:
-// { error: { code, message, details } }
-// eslint-disable-next-line no-unused-vars -- Express necesita los 4 parámetros para reconocerlo
+function responder(res, status, code, message, details = null) {
+  return res.status(status).json({ error: { code, message, details } });
+}
+
 export function errorHandler(err, req, res, next) {
   if (err instanceof AppError) {
-    return res.status(err.status).json({
-      error: { code: err.code, message: err.message, details: err.details },
-    });
+    return responder(res, err.status, err.code, err.message, err.details);
   }
 
-  // Body que no es un JSON válido (lo lanza express.json)
   if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({
-      error: { code: 'VALIDATION_ERROR', message: 'El cuerpo de la petición no es un JSON válido', details: null },
-    });
+    return responder(res, 400, 'VALIDATION_ERROR', 'El cuerpo de la petición no es un JSON válido');
+  }
+
+  if (err.type === 'entity.too.large') {
+    return responder(res, 400, 'VALIDATION_ERROR', 'El cuerpo de la petición es demasiado grande');
+  }
+
+  if (err.name === 'SequelizeUniqueConstraintError') {
+    return responder(res, 409, 'CONFLICTO', 'El registro ya existe');
   }
 
   console.error(err);
-  return res.status(500).json({
-    error: { code: 'ERROR_INTERNO', message: 'Ocurrió un error inesperado', details: null },
-  });
+  return responder(res, 500, 'ERROR_INTERNO', 'Ocurrió un error inesperado');
 }

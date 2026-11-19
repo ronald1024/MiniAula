@@ -1,6 +1,3 @@
-// Error propio de la aplicación: lleva el código HTTP y el código de error del contrato
-// (docs/contrato-api.md, sección 4). El middleware errorHandler lo convierte en la respuesta
-// { error: { code, message, details } }.
 export class AppError extends Error {
   constructor(status, code, message, details = null) {
     super(message);
@@ -32,5 +29,9 @@ export class AppError extends Error {
 
   static unprocessable(code, message, details = null) {
     return new AppError(422, code, message, details);
+  }
+
+  static tooManyRequests(code, message) {
+    return new AppError(429, code, message);
   }
 }
