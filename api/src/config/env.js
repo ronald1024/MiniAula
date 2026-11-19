@@ -3,10 +3,9 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const carpetaActual = path.dirname(fileURLToPath(import.meta.url));
 
-// En local lee el .env de la raíz del monorepo; en Docker las variables llegan desde docker-compose.
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+dotenv.config({ path: path.resolve(carpetaActual, '../../../.env') });
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
