@@ -535,6 +535,7 @@ En los demás errores `details` es `null`, salvo donde se indica lo contrario.
 | `EMAIL_EN_USO` | 409 | Registro o cambio de email con un email ya usado |
 | `YA_INSCRITO` | 409 | Inscripción duplicada (RN-04) |
 | `CURSO_CON_INSCRITOS` | 409 | Intento de eliminar un curso con inscritos (RN-06) |
+| `CONFLICTO` | 409 | Respaldo del `errorHandler`: un índice UNIQUE de la base rechazó el dato y el servicio no lo tradujo a un código más específico |
 | `TRANSICION_INVALIDA` | 422 | Cambio de estado del curso no permitido |
 | `CURSO_SIN_LECCIONES` | 422 | Publicar sin lecciones, o dejar sin lecciones un curso publicado (RN-05) |
 | `CUESTIONARIO_SIN_PREGUNTAS` | 422 | Publicar con un cuestionario vacío, o dejar vacío el cuestionario de un curso publicado |
