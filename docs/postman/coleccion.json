@@ -1,0 +1,976 @@
+{
+  "info": {
+    "name": "MiniAula API",
+    "description": "Colección de la API de MiniAula, generada desde docs/contrato-api.md. Primero corre \"Iniciar sesión\": el script guarda el token en el entorno. Usuarios del seed: ana@miniaula.test y carlos@miniaula.test (instructores), lucia@, mateo@ y sofia@miniaula.test (estudiantes); contraseña Secreta123.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Autenticación y perfil (A)",
+      "item": [
+        {
+          "name": "Registrarse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "RF-01. Crea un usuario con rol y devuelve el token, así queda logueado. Responde 409 EMAIL_EN_USO si el email ya existe.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@miniaula.test\",\n  \"password\": \"Secreta123\",\n  \"rol\": \"estudiante\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Creado",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIs...\",\n    \"usuario\": {\n      \"id\": 3,\n      \"nombre\": \"Lucía Gómez\",\n      \"email\": \"lucia@miniaula.test\",\n      \"rol\": \"estudiante\",\n      \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"password\",\n        \"mensaje\": \"La contraseña debe tener al menos un número\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Email en uso",
+              "code": 409,
+              "status": "Conflict",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"EMAIL_EN_USO\",\n    \"message\": \"Ese email ya está registrado\",\n    \"details\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  pm.environment.set(\"token\", pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "RF-02. Devuelve el token y el usuario. El script de pruebas guarda el token en el entorno. Rate limit: 5 intentos fallidos cada 15 minutos por IP.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucia@miniaula.test\",\n  \"password\": \"Secreta123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIs...\",\n    \"usuario\": {\n      \"id\": 3,\n      \"nombre\": \"Lucía Gómez\",\n      \"email\": \"lucia@miniaula.test\",\n      \"rol\": \"estudiante\",\n      \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 Credenciales inválidas",
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CREDENCIALES_INVALIDAS\",\n    \"message\": \"Email o contraseña incorrectos\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "429 Demasiados intentos",
+              "code": 429,
+              "status": "Too Many Requests",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"DEMASIADOS_INTENTOS\",\n    \"message\": \"Demasiados intentos de inicio de sesión. Intenta de nuevo en 15 minutos.\",\n    \"details\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  pm.environment.set(\"token\", pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver mi perfil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "RF-03. Datos del usuario del token. Nunca incluye passwordHash."
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Lucía Gómez\",\n    \"email\": \"lucia@miniaula.test\",\n    \"rol\": \"estudiante\",\n    \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Sin token",
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"TOKEN_REQUERIDO\",\n    \"message\": \"Debes iniciar sesión\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Editar mi perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "RF-03. Todos los campos son opcionales, pero debe venir al menos uno. passwordNueva exige passwordActual. Si viene rol responde 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía G.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Lucía Gómez\",\n    \"email\": \"lucia@miniaula.test\",\n    \"rol\": \"estudiante\",\n    \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Campo no editable",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"body\",\n        \"mensaje\": \"No se puede editar: rol\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Email en uso",
+              "code": 409,
+              "status": "Conflict",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"EMAIL_EN_USO\",\n    \"message\": \"Ese email ya está registrado\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 Contraseña actual incorrecta",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"PASSWORD_ACTUAL_INCORRECTA\",\n    \"message\": \"La contraseña actual no es correcta\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cursos (A)",
+      "item": [
+        {
+          "name": "Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "description": "Extra. Lista única de categorías para filtros y selects.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Catálogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos?q=node&categoria=programacion&page=1&limit=9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "node"
+                },
+                {
+                  "key": "categoria",
+                  "value": "programacion"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "9"
+                }
+              ]
+            },
+            "description": "RF-04, RN-05. Solo cursos publicados, con búsqueda por título, filtro por categoría y paginación.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle de curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "1"
+              ]
+            },
+            "description": "RF-05. Temario sin contenido. Con token de estudiante agrega \"inscrito\"."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear curso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ]
+            },
+            "description": "RF-06. Solo instructor. Nace en borrador.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Curso de prueba\",\n  \"descripcion\": \"Descripción del curso de prueba.\",\n  \"categoria\": \"programacion\",\n  \"nivel\": \"basico\",\n  \"portadaUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar curso",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4"
+              ]
+            },
+            "description": "RF-06, RN-07. Solo el dueño. El estado no se cambia aquí.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"SQL práctico\",\n  \"descripcion\": \"Consultas, uniones y agregaciones con ejemplos reales.\",\n  \"categoria\": \"datos\",\n  \"nivel\": \"intermedio\",\n  \"portadaUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar curso",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4"
+              ]
+            },
+            "description": "RN-06. Responde 409 CURSO_CON_INSCRITOS si tiene inscritos."
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar estado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4",
+                "estado"
+              ]
+            },
+            "description": "RF-07, RN-05. Publicar exige al menos una lección y cuestionarios con preguntas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"publicado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mis cursos (instructor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "cursos"
+              ]
+            },
+            "description": "RF-06. Todos los cursos del instructor en cualquier estado."
+          },
+          "response": []
+        },
+        {
+          "name": "Curso para el editor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "cursos",
+                "1"
+              ]
+            },
+            "description": "Extra. Curso con lecciones completas para el editor."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lecciones del instructor (A)",
+      "item": [
+        {
+          "name": "Crear lección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4/lecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4",
+                "lecciones"
+              ]
+            },
+            "description": "RF-08. Contenido o cuestionario; el orden lo asigna el servidor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"contenido\",\n  \"titulo\": \"Agregaciones\",\n  \"contenido\": \"GROUP BY y funciones de agregación.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar lección",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "16"
+              ]
+            },
+            "description": "RF-08. Mismo cuerpo que al crear, sin tipo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Consultas SELECT\",\n  \"contenido\": \"Elegir columnas, filtrar con WHERE y ordenar.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar lección",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/17",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "17"
+              ]
+            },
+            "description": "RF-08. Reenumera el orden de las restantes."
+          },
+          "response": []
+        },
+        {
+          "name": "Reordenar lecciones",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4/lecciones/orden",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4",
+                "lecciones",
+                "orden"
+              ]
+            },
+            "description": "RF-09. Debe traer exactamente todos los IDs del curso.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leccionIds\": [\n    17,\n    16\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Panel (A)",
+      "item": [
+        {
+          "name": "Resumen del curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos/1/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "cursos",
+                "1",
+                "resumen"
+              ]
+            },
+            "description": "RF-16. Inscritos, progreso promedio, nota promedio y mayor caída."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Inscripción y progreso (B)",
+      "item": [
+        {
+          "name": "Inscribirse",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/2/inscripcion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "2",
+                "inscripcion"
+              ]
+            },
+            "description": "RF-11, RN-04. Responde 409 YA_INSCRITO si ya estaba inscrito."
+          },
+          "response": []
+        },
+        {
+          "name": "Mis inscripciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/inscripciones/mias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inscripciones",
+                "mias"
+              ]
+            },
+            "description": "RF-13, RN-08. Solo las del token."
+          },
+          "response": []
+        },
+        {
+          "name": "Progreso del curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/1/progreso",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "1",
+                "progreso"
+              ]
+            },
+            "description": "RF-10, RN-01. Temario con el estado de cada lección."
+          },
+          "response": []
+        },
+        {
+          "name": "Ver lección",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "3"
+              ]
+            },
+            "description": "RF-10, RN-01, RN-02. 403 LECCION_BLOQUEADA si la anterior no está completada."
+          },
+          "response": []
+        },
+        {
+          "name": "Completar lección",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/4/completar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "4",
+                "completar"
+              ]
+            },
+            "description": "RF-12. Idempotente. 422 si es un cuestionario."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cuestionarios (B)",
+      "item": [
+        {
+          "name": "Rendir cuestionario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/3/intentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "3",
+                "intentos"
+              ]
+            },
+            "description": "RF-15, RN-02, RN-03. Máximo 3 intentos; se guarda la mejor nota.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"respuestas\": [\n    {\n      \"preguntaId\": 1,\n      \"indice\": 1\n    },\n    {\n      \"preguntaId\": 2,\n      \"indice\": 0\n    },\n    {\n      \"preguntaId\": 3,\n      \"indice\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Preguntas para el editor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/lecciones/3/preguntas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "lecciones",
+                "3",
+                "preguntas"
+              ]
+            },
+            "description": "Extra. Incluye indiceCorrecto, solo para el dueño."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear pregunta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/3/preguntas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "3",
+                "preguntas"
+              ]
+            },
+            "description": "RF-14, RN-07.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"¿Qué comando inicia un proyecto?\",\n  \"opciones\": [\n    \"npm init\",\n    \"npm start\",\n    \"node init\"\n  ],\n  \"indiceCorrecto\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar pregunta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/preguntas/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preguntas",
+                "1"
+              ]
+            },
+            "description": "RF-14, RN-07.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"¿Qué es Node.js?\",\n  \"opciones\": [\n    \"Un navegador\",\n    \"Un entorno para ejecutar JavaScript en el servidor\",\n    \"Una base de datos\"\n  ],\n  \"indiceCorrecto\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar pregunta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/preguntas/12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preguntas",
+                "12"
+              ]
+            },
+            "description": "RF-14. 422 si deja vacío el cuestionario de un curso publicado."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
