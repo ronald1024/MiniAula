@@ -6,7 +6,11 @@ function leerToken(req) {
   return tipo === 'Bearer' && token ? token : null;
 }
 
-// Exige un token válido. Deja el usuario en req.user = { id, rol } (RT-B02).
+function leerUsuario(token) {
+  const payload = verifyToken(token);
+  return { id: Number(payload.sub), rol: payload.rol };
+}
+
 export function authenticate(req, res, next) {
   const token = leerToken(req);
   if (!token) {
@@ -14,24 +18,20 @@ export function authenticate(req, res, next) {
   }
 
   try {
-    const payload = verifyToken(token);
-    req.user = { id: Number(payload.sub), rol: payload.rol };
+    req.user = leerUsuario(token);
     next();
   } catch {
     next(AppError.unauthorized('TOKEN_INVALIDO', 'La sesión no es válida o expiró'));
   }
 }
 
-// Para rutas públicas que cambian un poco si hay sesión (GET /cursos/:id agrega "inscrito").
-// Si no hay token, o no es válido, sigue como público.
 export function optionalAuth(req, res, next) {
   const token = leerToken(req);
   if (token) {
     try {
-      const payload = verifyToken(token);
-      req.user = { id: Number(payload.sub), rol: payload.rol };
+      req.user = leerUsuario(token);
     } catch {
-      // Token inválido en una ruta pública: se ignora
+      req.user = undefined;
     }
   }
   next();

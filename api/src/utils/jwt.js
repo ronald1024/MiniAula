@@ -5,10 +5,10 @@ export function signToken(usuario) {
   return jwt.sign({ rol: usuario.rol }, env.JWT_SECRET, {
     subject: String(usuario.id),
     expiresIn: env.JWT_EXPIRES_IN,
+    algorithm: 'HS256',
   });
 }
 
-// Lanza un error si el token es inválido o expiró
 export function verifyToken(token) {
-  return jwt.verify(token, env.JWT_SECRET);
+  return jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
 }

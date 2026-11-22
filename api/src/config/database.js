@@ -6,9 +6,8 @@ export const sequelize = new Sequelize(env.DB_NAME, env.DB_USER, env.DB_PASSWORD
   port: env.DB_PORT,
   dialect: 'mysql',
   logging: false,
+  timezone: '+00:00',
   define: {
-    // Nombres de timestamps en español, como en el modelo de datos.
-    // Cada modelo puede desactivarlos o cambiarlos (por ejemplo, Progreso solo usa actualizadoEn).
     createdAt: 'creadoEn',
     updatedAt: 'actualizadoEn',
   },

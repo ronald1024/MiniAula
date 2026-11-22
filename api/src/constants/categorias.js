@@ -1,4 +1,3 @@
-// Única lista de categorías: la usan la validación de cursos y GET /categorias.
 export const CATEGORIAS = [
   { valor: 'programacion', etiqueta: 'Programación' },
   { valor: 'diseno', etiqueta: 'Diseño' },
