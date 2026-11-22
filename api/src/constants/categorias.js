@@ -1,4 +1,4 @@
-export const CATEGORIAS = [
+export const categorias = [
   { valor: 'programacion', etiqueta: 'Programación' },
   { valor: 'diseno', etiqueta: 'Diseño' },
   { valor: 'idiomas', etiqueta: 'Idiomas' },
@@ -6,4 +6,4 @@ export const CATEGORIAS = [
   { valor: 'negocios', etiqueta: 'Negocios' },
 ];
 
-export const VALORES_CATEGORIA = CATEGORIAS.map((categoria) => categoria.valor);
+export const valoresCategoria = categorias.map((categoria) => categoria.valor);

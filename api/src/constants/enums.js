@@ -1,13 +1,13 @@
-export const ROLES = Object.freeze({ ESTUDIANTE: 'estudiante', INSTRUCTOR: 'instructor' });
+export const roles = Object.freeze({ estudiante: 'estudiante', instructor: 'instructor' });
 
-export const NIVELES = Object.freeze(['basico', 'intermedio', 'avanzado']);
+export const niveles = Object.freeze(['basico', 'intermedio', 'avanzado']);
 
-export const ESTADOS_CURSO = Object.freeze({
-  BORRADOR: 'borrador',
-  PUBLICADO: 'publicado',
-  ARCHIVADO: 'archivado',
+export const estadosCurso = Object.freeze({
+  borrador: 'borrador',
+  publicado: 'publicado',
+  archivado: 'archivado',
 });
 
-export const TIPOS_LECCION = Object.freeze({ CONTENIDO: 'contenido', CUESTIONARIO: 'cuestionario' });
+export const tiposLeccion = Object.freeze({ contenido: 'contenido', cuestionario: 'cuestionario' });
 
-export const MAX_INTENTOS = 3;
+export const maximoIntentos = 3;
