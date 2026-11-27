@@ -65,7 +65,7 @@ function ContenidoEditor({ cursoInicial }) {
           </div>
           <p className="text-sm text-slate-500">{textoInscritos(curso.totalInscritos)}</p>
         </div>
-        <AccionesEstado curso={curso} alCambiar={actualizar} />
+        <AccionesEstado key={curso.lecciones.map((leccion) => leccion.id).join()} curso={curso} alCambiar={actualizar} />
       </div>
       <Alerta tipo="info">{state?.aviso}</Alerta>
       <Tarjeta>
