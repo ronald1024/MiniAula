@@ -252,7 +252,7 @@ El mismo body que al crear, completo. El estado **no** se cambia aquí.
 { "estado": "publicado" }
 ```
 - **Transiciones permitidas:** borrador → publicado, publicado → archivado, archivado → publicado. Cualquier otra responde 422 `TRANSICION_INVALIDA`.
-- **Para publicar** el curso necesita al menos 1 lección (422 `CURSO_SIN_LECCIONES`, RN-05). Además, cada cuestionario necesita al menos 1 pregunta (422 `CUESTIONARIO_SIN_PREGUNTAS`, con las lecciones afectadas en `details`), para que ningún estudiante quede trabado en un cuestionario vacío.
+- **Para publicar** el curso necesita al menos 1 lección (422 `CURSO_SIN_LECCIONES`, RN-05). Además, cada cuestionario necesita al menos 1 pregunta (422 `CUESTIONARIO_SIN_PREGUNTAS`, con las lecciones afectadas en `details` como `[{ "leccionId": 4, "titulo": "Cuestionario 1" }]`), para que ningún estudiante quede trabado en un cuestionario vacío.
 - **Un curso archivado** sale del catálogo y no acepta inscripciones nuevas, pero los ya inscritos siguen accediendo.
 
 **200**: `{ "data": Curso }`
