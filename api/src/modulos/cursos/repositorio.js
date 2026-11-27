@@ -10,7 +10,7 @@ const totalLecciones = [
 const instructor = { model: Usuario, as: 'instructor', attributes: ['id', 'nombre'] };
 
 function escaparBusqueda(texto) {
-  return texto.replace(/[\%_]/g, '\$&');
+  return texto.replace(/[\\%_]/g, '\\$&');
 }
 
 function filtrarPublicados({ q, categoria }) {
