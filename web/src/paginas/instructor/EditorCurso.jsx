@@ -5,7 +5,7 @@ import { crearCurso, editarCurso, obtenerCursoEditor } from '../../servicios/cur
 import AccionesEstado from '../../componentes/cursos/AccionesEstado.jsx';
 import EtiquetaEstado from '../../componentes/cursos/EtiquetaEstado.jsx';
 import FormularioCurso from '../../componentes/cursos/FormularioCurso.jsx';
-import ListaLeccionesCurso from '../../componentes/cursos/ListaLeccionesCurso.jsx';
+import EditorLecciones from '../../componentes/editorLecciones/EditorLecciones.jsx';
 import Alerta from '../../componentes/ui/Alerta.jsx';
 import Cargando from '../../componentes/ui/Cargando.jsx';
 import ErrorCarga from '../../componentes/ui/ErrorCarga.jsx';
@@ -74,7 +74,7 @@ function ContenidoEditor({ cursoInicial }) {
       </Tarjeta>
       <Tarjeta>
         <h2 className="mb-4 text-lg font-semibold text-slate-900">Lecciones</h2>
-        <ListaLeccionesCurso lecciones={curso.lecciones} />
+        <EditorLecciones cursoId={curso.id} lecciones={curso.lecciones} alCambiar={(lecciones) => actualizar({ lecciones })} />
       </Tarjeta>
     </div>
   );
