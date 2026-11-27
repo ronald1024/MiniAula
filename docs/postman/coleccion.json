@@ -606,7 +606,60 @@
               }
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "201 Contenido",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 18,\n    \"cursoId\": 4,\n    \"titulo\": \"Agrupar con GROUP BY\",\n    \"tipo\": \"contenido\",\n    \"orden\": 3,\n    \"contenido\": \"Cómo resumir filas con GROUP BY y funciones de agregación.\",\n    \"videoUrl\": \"https://www.youtube.com/watch?v=abcdefghijk\",\n    \"notaMinima\": null\n  }\n}"
+            },
+            {
+              "name": "201 Cuestionario",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 19,\n    \"cursoId\": 4,\n    \"titulo\": \"Cuestionario de SQL\",\n    \"tipo\": \"cuestionario\",\n    \"orden\": 4,\n    \"contenido\": null,\n    \"videoUrl\": null,\n    \"notaMinima\": 70\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"notaMinima\",\n        \"mensaje\": \"La nota mínima debe ser un número\"\n      },\n      {\n        \"campo\": \"body\",\n        \"mensaje\": \"Campo no permitido: contenido\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Editar lección",
@@ -639,7 +692,34 @@
               }
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 16,\n    \"cursoId\": 4,\n    \"titulo\": \"Consultas SELECT\",\n    \"tipo\": \"contenido\",\n    \"orden\": 1,\n    \"contenido\": \"Elegir columnas, filtrar con WHERE y ordenar con ORDER BY.\",\n    \"videoUrl\": null,\n    \"notaMinima\": null\n  }\n}"
+            },
+            {
+              "name": "400 Tipo no editable",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"body\",\n        \"mensaje\": \"Campo no permitido: tipo\"\n      }\n    ]\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Eliminar lección",
@@ -658,7 +738,29 @@
             },
             "description": "RF-08. Reenumera el orden de las restantes."
           },
-          "response": []
+          "response": [
+            {
+              "name": "204 Eliminada",
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "_postman_previewlanguage": "text",
+              "body": ""
+            },
+            {
+              "name": "422 Curso sin lecciones",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_SIN_LECCIONES\",\n    \"message\": \"Un curso publicado necesita al menos una lección\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Reordenar lecciones",
@@ -693,7 +795,34 @@
               }
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 19,\n      \"titulo\": \"Cuestionario de SQL\",\n      \"tipo\": \"cuestionario\",\n      \"orden\": 1\n    },\n    {\n      \"id\": 18,\n      \"titulo\": \"Agrupar con GROUP BY\",\n      \"tipo\": \"contenido\",\n      \"orden\": 2\n    },\n    {\n      \"id\": 17,\n      \"titulo\": \"Uniones con JOIN\",\n      \"tipo\": \"contenido\",\n      \"orden\": 3\n    },\n    {\n      \"id\": 16,\n      \"titulo\": \"Consultas SELECT\",\n      \"tipo\": \"contenido\",\n      \"orden\": 4\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 Orden inválido",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"ORDEN_INVALIDO\",\n    \"message\": \"La lista debe tener todas las lecciones del curso, una vez cada una\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         }
       ]
     },
