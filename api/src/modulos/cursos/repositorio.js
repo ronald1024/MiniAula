@@ -100,7 +100,7 @@ export function listarDelInstructor(instructorId) {
     where: { instructorId },
     attributes: ['id', 'titulo', 'estado', 'categoria', 'nivel', 'portadaUrl', 'actualizadoEn', totalLecciones, totalInscritos],
     order: [
-      ['actualizadoEn', 'DESC'],
+      ['creadoEn', 'DESC'],
       ['id', 'DESC'],
     ],
   });
