@@ -47,6 +47,14 @@ export function actualizar(curso, datos) {
   return curso.update(datos);
 }
 
+export function contarInscritos(cursoId) {
+  return Inscripcion.count({ where: { cursoId } });
+}
+
+export function eliminar(curso) {
+  return curso.destroy();
+}
+
 export function listarPublicados({ q, categoria, limit, offset }) {
   return Curso.findAndCountAll({
     where: filtrarPublicados({ q, categoria }),

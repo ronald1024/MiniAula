@@ -21,5 +21,6 @@ rutas.get('/cursos', validate({ query: esquemaCatalogo }), controlador.listarCat
 rutas.get('/cursos/:id', optionalAuth, validate({ params: parametrosId }), controlador.verDetalle);
 rutas.post('/cursos', ...soloInstructor, validate({ body: esquemaCurso }), controlador.crear);
 rutas.put('/cursos/:id', ...soloDueno({ body: esquemaCurso }), controlador.editar);
+rutas.delete('/cursos/:id', ...soloDueno(), controlador.eliminar);
 
 export default rutas;

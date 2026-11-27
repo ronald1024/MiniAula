@@ -45,3 +45,22 @@ export function crearCurso(instructorId, datos) {
 export function editarCurso(curso, datos) {
   return repositorio.actualizar(curso, datos);
 }
+
+function errorCursoConInscritos() {
+  return AppError.conflict('CURSO_CON_INSCRITOS', 'El curso tiene inscritos: solo se puede archivar');
+}
+
+async function borrarSiNoHayInscritos(curso) {
+  try {
+    await repositorio.eliminar(curso);
+  } catch (error) {
+    if (error.name === 'SequelizeForeignKeyConstraintError') throw errorCursoConInscritos();
+    throw error;
+  }
+}
+
+export async function eliminarCurso(curso) {
+  const inscritos = await repositorio.contarInscritos(curso.id);
+  if (inscritos > 0) throw errorCursoConInscritos();
+  await borrarSiNoHayInscritos(curso);
+}
