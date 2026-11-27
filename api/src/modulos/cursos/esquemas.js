@@ -14,6 +14,10 @@ function rechazarCamposExtra(issue) {
   return undefined;
 }
 
+function opcionObligatoria(valores, faltante, invalida) {
+  return z.enum(valores, { error: (issue) => (issue.input === undefined ? faltante : invalida) });
+}
+
 export const esquemaCurso = z.strictObject(
   {
     titulo: z
@@ -26,8 +30,8 @@ export const esquemaCurso = z.strictObject(
       .trim()
       .min(10, 'La descripción debe tener al menos 10 caracteres')
       .max(2000, 'La descripción puede tener hasta 2000 caracteres'),
-    categoria: z.enum(valoresCategoria, { error: 'La categoría no existe' }),
-    nivel: z.enum(niveles, { error: 'El nivel debe ser basico, intermedio o avanzado' }),
+    categoria: opcionObligatoria(valoresCategoria, 'La categoría es obligatoria', 'La categoría no existe'),
+    nivel: opcionObligatoria(niveles, 'El nivel es obligatorio', 'El nivel debe ser basico, intermedio o avanzado'),
     portadaUrl: z
       .url({ protocol: /^https?$/, error: 'La portada debe ser una URL que empiece con http o https' })
       .max(500, 'La URL de la portada puede tener hasta 500 caracteres')
@@ -39,7 +43,11 @@ export const esquemaCurso = z.strictObject(
 
 export const esquemaEstado = z.strictObject(
   {
-    estado: z.enum(Object.values(estadosCurso), { error: 'El estado debe ser borrador, publicado o archivado' }),
+    estado: opcionObligatoria(
+      Object.values(estadosCurso),
+      'El estado es obligatorio',
+      'El estado debe ser borrador, publicado o archivado',
+    ),
   },
   { error: rechazarCamposExtra },
 );
