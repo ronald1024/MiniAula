@@ -56,7 +56,14 @@ export default function FormularioCurso({ curso, textoBoton, alGuardar }) {
         {...register('descripcion')}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo id="categoria" etiqueta="Categoría" como="select" error={errors.categoria} {...register('categoria')}>
+        <Campo
+          key={categorias.length}
+          id="categoria"
+          etiqueta="Categoría"
+          como="select"
+          error={errors.categoria}
+          {...register('categoria')}
+        >
           <option value="">Elige una categoría</option>
           {categorias.map((categoria) => (
             <option key={categoria.valor} value={categoria.valor}>
