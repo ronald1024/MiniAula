@@ -100,3 +100,45 @@ export async function cambiarEstado(curso, estado) {
   }
   return repositorio.actualizar(curso, { estado });
 }
+
+function resumirCursoInstructor(curso) {
+  const { id, titulo, estado, categoria, nivel, portadaUrl, actualizadoEn } = curso;
+  return {
+    id,
+    titulo,
+    estado,
+    categoria,
+    nivel,
+    portadaUrl,
+    totalLecciones: Number(curso.get('totalLecciones')),
+    totalInscritos: Number(curso.get('totalInscritos')),
+    actualizadoEn,
+  };
+}
+
+export async function listarDelInstructor(instructorId) {
+  const cursos = await repositorio.listarDelInstructor(instructorId);
+  return cursos.map(resumirCursoInstructor);
+}
+
+function prepararLeccionEditor(leccion) {
+  const { id, titulo, tipo, orden, contenido, videoUrl, notaMinima } = leccion;
+  const totalPreguntas = Number(leccion.get('totalPreguntas'));
+  return { id, titulo, tipo, orden, contenido, videoUrl, notaMinima, totalPreguntas };
+}
+
+export async function obtenerParaEditor(cursoId) {
+  const curso = await repositorio.buscarParaEditor(cursoId);
+  const { id, titulo, descripcion, categoria, nivel, portadaUrl, estado } = curso;
+  return {
+    id,
+    titulo,
+    descripcion,
+    categoria,
+    nivel,
+    portadaUrl,
+    estado,
+    totalInscritos: Number(curso.get('totalInscritos')),
+    lecciones: curso.lecciones.map(prepararLeccionEditor),
+  };
+}

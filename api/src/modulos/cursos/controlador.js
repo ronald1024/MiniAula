@@ -34,3 +34,13 @@ export async function cambiarEstado(req, res) {
   const curso = await servicio.cambiarEstado(req.curso, req.validated.body.estado);
   res.json({ data: curso });
 }
+
+export async function listarDelInstructor(req, res) {
+  const cursos = await servicio.listarDelInstructor(req.user.id);
+  res.json({ data: cursos });
+}
+
+export async function verParaEditor(req, res) {
+  const curso = await servicio.obtenerParaEditor(req.curso.id);
+  res.json({ data: curso });
+}

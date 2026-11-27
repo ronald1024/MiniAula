@@ -23,5 +23,7 @@ rutas.post('/cursos', ...soloInstructor, validate({ body: esquemaCurso }), contr
 rutas.put('/cursos/:id', ...soloDueno({ body: esquemaCurso }), controlador.editar);
 rutas.delete('/cursos/:id', ...soloDueno(), controlador.eliminar);
 rutas.patch('/cursos/:id/estado', ...soloDueno({ body: esquemaEstado }), controlador.cambiarEstado);
+rutas.get('/instructor/cursos', ...soloInstructor, controlador.listarDelInstructor);
+rutas.get('/instructor/cursos/:id', ...soloDueno(), controlador.verParaEditor);
 
 export default rutas;

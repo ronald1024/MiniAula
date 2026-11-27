@@ -7,6 +7,16 @@ const totalLecciones = [
   'totalLecciones',
 ];
 
+const totalInscritos = [
+  sequelize.literal('(SELECT COUNT(*) FROM inscripciones WHERE inscripciones.cursoId = `Curso`.`id`)'),
+  'totalInscritos',
+];
+
+const totalPreguntas = [
+  sequelize.literal('(SELECT COUNT(*) FROM preguntas WHERE preguntas.leccionId = `lecciones`.`id`)'),
+  'totalPreguntas',
+];
+
 const instructor = { model: Usuario, as: 'instructor', attributes: ['id', 'nombre'] };
 
 function escaparBusqueda(texto) {
@@ -82,5 +92,33 @@ export function listarPublicados({ q, categoria, limit, offset }) {
     ],
     limit,
     offset,
+  });
+}
+
+export function listarDelInstructor(instructorId) {
+  return Curso.findAll({
+    where: { instructorId },
+    attributes: ['id', 'titulo', 'estado', 'categoria', 'nivel', 'portadaUrl', 'actualizadoEn', totalLecciones, totalInscritos],
+    order: [
+      ['actualizadoEn', 'DESC'],
+      ['id', 'DESC'],
+    ],
+  });
+}
+
+const leccionesCompletas = {
+  model: Leccion,
+  as: 'lecciones',
+  attributes: ['id', 'titulo', 'tipo', 'orden', 'contenido', 'videoUrl', 'notaMinima', totalPreguntas],
+};
+
+export function buscarParaEditor(id) {
+  return Curso.findByPk(id, {
+    attributes: ['id', 'titulo', 'descripcion', 'categoria', 'nivel', 'portadaUrl', 'estado', totalInscritos],
+    include: leccionesCompletas,
+    order: [
+      [leccionesCompletas, 'orden', 'ASC'],
+      [leccionesCompletas, 'id', 'ASC'],
+    ],
   });
 }
