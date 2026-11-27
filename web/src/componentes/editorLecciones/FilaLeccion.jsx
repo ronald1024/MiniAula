@@ -23,7 +23,7 @@ function BotonesOrden({ leccion, esPrimera, esUltima, ocupado, alMover }) {
         aria-label={`Subir «${leccion.titulo}»`}
         disabled={esPrimera || ocupado}
         onClick={() => alMover(-1)}
-        className="rounded px-2 text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+        className="rounded px-2.5 py-1 text-base text-slate-600 hover:bg-slate-100 disabled:opacity-30"
       >
         ↑
       </button>
@@ -32,7 +32,7 @@ function BotonesOrden({ leccion, esPrimera, esUltima, ocupado, alMover }) {
         aria-label={`Bajar «${leccion.titulo}»`}
         disabled={esUltima || ocupado}
         onClick={() => alMover(1)}
-        className="rounded px-2 text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+        className="rounded px-2.5 py-1 text-base text-slate-600 hover:bg-slate-100 disabled:opacity-30"
       >
         ↓
       </button>
