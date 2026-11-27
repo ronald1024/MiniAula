@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { valoresCategoria } from '../../constants/categorias.js';
-import { niveles } from '../../constants/enums.js';
+import { estadosCurso, niveles } from '../../constants/enums.js';
 import { paginationShape } from '../../utils/pagination.js';
 
 export const esquemaCatalogo = z.object({
@@ -33,6 +33,13 @@ export const esquemaCurso = z.strictObject(
       .max(500, 'La URL de la portada puede tener hasta 500 caracteres')
       .nullable()
       .default(null),
+  },
+  { error: rechazarCamposExtra },
+);
+
+export const esquemaEstado = z.strictObject(
+  {
+    estado: z.enum(Object.values(estadosCurso), { error: 'El estado debe ser borrador, publicado o archivado' }),
   },
   { error: rechazarCamposExtra },
 );

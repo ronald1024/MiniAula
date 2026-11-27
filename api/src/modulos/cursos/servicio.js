@@ -1,4 +1,4 @@
-import { roles } from '../../constants/enums.js';
+import { estadosCurso, roles } from '../../constants/enums.js';
 import { AppError } from '../../utils/AppError.js';
 import { buildMeta, toLimitOffset } from '../../utils/pagination.js';
 import * as repositorio from './repositorio.js';
@@ -63,4 +63,40 @@ export async function eliminarCurso(curso) {
   const inscritos = await repositorio.contarInscritos(curso.id);
   if (inscritos > 0) throw errorCursoConInscritos();
   await borrarSiNoHayInscritos(curso);
+}
+
+const transiciones = {
+  [estadosCurso.borrador]: [estadosCurso.publicado],
+  [estadosCurso.publicado]: [estadosCurso.archivado],
+  [estadosCurso.archivado]: [estadosCurso.publicado],
+};
+
+function validarTransicion(actual, nuevo) {
+  if (!transiciones[actual].includes(nuevo)) {
+    throw AppError.unprocessable('TRANSICION_INVALIDA', `No se puede pasar de ${actual} a ${nuevo}`);
+  }
+}
+
+async function validarLecciones(cursoId) {
+  const total = await repositorio.contarLecciones(cursoId);
+  if (total === 0) {
+    throw AppError.unprocessable('CURSO_SIN_LECCIONES', 'El curso necesita al menos una lección para publicarse');
+  }
+}
+
+async function validarCuestionarios(cursoId) {
+  const vacios = await repositorio.listarCuestionariosSinPreguntas(cursoId);
+  if (vacios.length > 0) {
+    const detalles = vacios.map(({ id, titulo }) => ({ leccionId: id, titulo }));
+    throw AppError.unprocessable('CUESTIONARIO_SIN_PREGUNTAS', 'Cada cuestionario necesita al menos una pregunta', detalles);
+  }
+}
+
+export async function cambiarEstado(curso, estado) {
+  validarTransicion(curso.estado, estado);
+  if (estado === estadosCurso.publicado) {
+    await validarLecciones(curso.id);
+    await validarCuestionarios(curso.id);
+  }
+  return repositorio.actualizar(curso, { estado });
 }

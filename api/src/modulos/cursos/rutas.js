@@ -5,7 +5,7 @@ import { authorize } from '../../middlewares/authorize.js';
 import { esDuenoDelCurso } from '../../middlewares/esDueno.js';
 import { validate } from '../../middlewares/validate.js';
 import { parametrosId } from '../../utils/parametros.js';
-import { esquemaCatalogo, esquemaCurso } from './esquemas.js';
+import { esquemaCatalogo, esquemaCurso, esquemaEstado } from './esquemas.js';
 import * as controlador from './controlador.js';
 
 const rutas = Router();
@@ -22,5 +22,6 @@ rutas.get('/cursos/:id', optionalAuth, validate({ params: parametrosId }), contr
 rutas.post('/cursos', ...soloInstructor, validate({ body: esquemaCurso }), controlador.crear);
 rutas.put('/cursos/:id', ...soloDueno({ body: esquemaCurso }), controlador.editar);
 rutas.delete('/cursos/:id', ...soloDueno(), controlador.eliminar);
+rutas.patch('/cursos/:id/estado', ...soloDueno({ body: esquemaEstado }), controlador.cambiarEstado);
 
 export default rutas;

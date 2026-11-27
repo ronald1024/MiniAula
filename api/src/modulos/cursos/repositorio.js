@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { estadosCurso } from '../../constants/enums.js';
+import { estadosCurso, tiposLeccion } from '../../constants/enums.js';
 import { Curso, Inscripcion, Leccion, Usuario, sequelize } from '../../modelos/index.js';
 
 const totalLecciones = [
@@ -53,6 +53,22 @@ export function contarInscritos(cursoId) {
 
 export function eliminar(curso) {
   return curso.destroy();
+}
+
+export function contarLecciones(cursoId) {
+  return Leccion.count({ where: { cursoId } });
+}
+
+const sinPreguntas = sequelize.literal(
+  'NOT EXISTS (SELECT 1 FROM preguntas WHERE preguntas.leccionId = `Leccion`.`id`)',
+);
+
+export function listarCuestionariosSinPreguntas(cursoId) {
+  return Leccion.findAll({
+    where: { cursoId, tipo: tiposLeccion.cuestionario, [Op.and]: sinPreguntas },
+    attributes: ['id', 'titulo'],
+    order: [['orden', 'ASC']],
+  });
 }
 
 export function listarPublicados({ q, categoria, limit, offset }) {

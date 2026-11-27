@@ -29,3 +29,8 @@ export async function eliminar(req, res) {
   await servicio.eliminarCurso(req.curso);
   res.status(204).end();
 }
+
+export async function cambiarEstado(req, res) {
+  const curso = await servicio.cambiarEstado(req.curso, req.validated.body.estado);
+  res.json({ data: curso });
+}
