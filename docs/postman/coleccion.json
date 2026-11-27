@@ -742,9 +742,62 @@
                 "inscripcion"
               ]
             },
-            "description": "RF-11, RN-04. Responde 409 YA_INSCRITO si ya estaba inscrito."
+            "description": "RF-11, RN-04. Solo estudiantes. El curso debe estar publicado. Probar con lucia@miniaula.test en el curso 2."
           },
-          "response": []
+          "response": [
+            {
+              "name": "201 Inscrito",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 7,\n    \"cursoId\": 2,\n    \"estudianteId\": 3,\n    \"fechaInscripcion\": \"2026-11-27T15:21:49.782Z\",\n    \"completado\": false\n  }\n}"
+            },
+            {
+              "name": "403 Rol no permitido",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"ROL_NO_PERMITIDO\",\n    \"message\": \"Tu rol no tiene permiso para esta acción\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "404 Curso no publicado",
+              "code": 404,
+              "status": "Not Found",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_NO_ENCONTRADO\",\n    \"message\": \"El curso no existe o no está publicado\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "409 Ya inscrito",
+              "code": 409,
+              "status": "Conflict",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"YA_INSCRITO\",\n    \"message\": \"Ya estás inscrito en este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Mis inscripciones",
@@ -763,7 +816,21 @@
             },
             "description": "RF-13, RN-08. Solo las del token."
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"inscripcionId\": 1,\n      \"fechaInscripcion\": \"2026-11-27T15:21:43.000Z\",\n      \"completado\": false,\n      \"curso\": {\n        \"id\": 1,\n        \"titulo\": \"Node.js desde cero\",\n        \"categoria\": \"programacion\",\n        \"portadaUrl\": null,\n        \"estado\": \"publicado\",\n        \"instructor\": {\n          \"id\": 1,\n          \"nombre\": \"Ana Pérez\"\n        }\n      },\n      \"completadas\": 2,\n      \"total\": 5,\n      \"porcentaje\": 40,\n      \"leccionActualId\": 3\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "Progreso del curso",
@@ -783,7 +850,34 @@
             },
             "description": "RF-10, RN-01. Temario con el estado de cada lección."
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"cursoId\": 1,\n    \"titulo\": \"Node.js desde cero\",\n    \"completadas\": 2,\n    \"total\": 5,\n    \"porcentaje\": 40,\n    \"completado\": false,\n    \"leccionActualId\": 3,\n    \"lecciones\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Introducción\",\n        \"tipo\": \"contenido\",\n        \"orden\": 1,\n        \"estado\": \"completada\"\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Instalar Node\",\n        \"tipo\": \"contenido\",\n        \"orden\": 2,\n        \"estado\": \"completada\"\n      },\n      {\n        \"id\": 3,\n        \"titulo\": \"Cuestionario 1\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 3,\n        \"estado\": \"disponible\",\n        \"intentos\": 0,\n        \"mejorNota\": null\n      },\n      {\n        \"id\": 4,\n        \"titulo\": \"Express básico\",\n        \"tipo\": \"contenido\",\n        \"orden\": 4,\n        \"estado\": \"bloqueada\"\n      },\n      {\n        \"id\": 5,\n        \"titulo\": \"Cuestionario final\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 5,\n        \"estado\": \"bloqueada\",\n        \"intentos\": 0,\n        \"mejorNota\": null\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 No inscrito",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_INSCRITO\",\n    \"message\": \"No estás inscrito en este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Ver lección",
@@ -802,7 +896,47 @@
             },
             "description": "RF-10, RN-01, RN-02. 403 LECCION_BLOQUEADA si la anterior no está completada."
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 Cuestionario (sin indiceCorrecto)",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 3,\n    \"cursoId\": 1,\n    \"titulo\": \"Cuestionario 1\",\n    \"tipo\": \"cuestionario\",\n    \"orden\": 3,\n    \"notaMinima\": 70,\n    \"preguntas\": [\n      {\n        \"id\": 1,\n        \"enunciado\": \"¿Qué es Node.js?\",\n        \"opciones\": [\n          \"Un navegador\",\n          \"Un entorno para ejecutar JavaScript en el servidor\",\n          \"Una base de datos\"\n        ]\n      }\n    ],\n    \"intentos\": 0,\n    \"intentosRestantes\": 3,\n    \"mejorNota\": null,\n    \"aprobada\": false\n  }\n}"
+            },
+            {
+              "name": "403 Lección bloqueada",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "403 No inscrito",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_INSCRITO\",\n    \"message\": \"No estás inscrito en este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Completar lección",
@@ -820,9 +954,49 @@
                 "completar"
               ]
             },
-            "description": "RF-12. Idempotente. 422 si es un cuestionario."
+            "description": "RF-12. Idempotente. 422 si es un cuestionario. Con lucia@miniaula.test la lección 4 está bloqueada hasta aprobar el cuestionario 3."
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 Completada",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"leccionId\": 4,\n    \"completada\": true,\n    \"progresoCurso\": {\n      \"completadas\": 3,\n      \"total\": 5,\n      \"porcentaje\": 60,\n      \"cursoCompletado\": false\n    }\n  }\n}"
+            },
+            {
+              "name": "403 Lección bloqueada",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 Es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_ES_CUESTIONARIO\",\n    \"message\": \"Un cuestionario se completa aprobándolo\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         }
       ]
     },
@@ -850,7 +1024,7 @@
                 "intentos"
               ]
             },
-            "description": "RF-15, RN-02, RN-03. Máximo 3 intentos; se guarda la mejor nota.",
+            "description": "RF-15, RN-02, RN-03. Una respuesta por pregunta. Máximo 3 intentos, con bloqueo de fila para que dos intentos simultáneos no superen el límite. Se guarda la mejor nota y no se dice qué preguntas estaban mal.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"respuestas\": [\n    {\n      \"preguntaId\": 1,\n      \"indice\": 1\n    },\n    {\n      \"preguntaId\": 2,\n      \"indice\": 0\n    },\n    {\n      \"preguntaId\": 3,\n      \"indice\": 1\n    }\n  ]\n}",
@@ -861,7 +1035,73 @@
               }
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "201 Aprobado",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"nota\": 100,\n    \"aprobado\": true,\n    \"correctas\": 3,\n    \"totalPreguntas\": 3,\n    \"notaMinima\": 70,\n    \"intento\": 2,\n    \"intentosRestantes\": 1,\n    \"mejorNota\": 100,\n    \"leccionAprobada\": true,\n    \"progresoCurso\": {\n      \"completadas\": 3,\n      \"total\": 5,\n      \"porcentaje\": 60,\n      \"cursoCompletado\": false\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Forma inválida",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"respuestas\",\n        \"mensaje\": \"respuestas debe ser una lista\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Sin intentos",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"SIN_INTENTOS\",\n    \"message\": \"Ya usaste los 3 intentos de este cuestionario\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 Respuestas inválidas",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"RESPUESTAS_INVALIDAS\",\n    \"message\": \"Debes responder todas las preguntas\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 No es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_NO_ES_CUESTIONARIO\",\n    \"message\": \"La lección no es un cuestionario\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Preguntas para el editor",
@@ -882,7 +1122,47 @@
             },
             "description": "Extra. Incluye indiceCorrecto, solo para el dueño."
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"leccionId\": 3,\n      \"enunciado\": \"¿Qué es Node.js?\",\n      \"opciones\": [\n        \"Un navegador\",\n        \"Un entorno para ejecutar JavaScript en el servidor\",\n        \"Una base de datos\"\n      ],\n      \"indiceCorrecto\": 1\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 No es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_NO_ES_CUESTIONARIO\",\n    \"message\": \"La lección no es un cuestionario\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Crear pregunta",
@@ -916,7 +1196,60 @@
               }
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "201 Creada",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 13,\n    \"leccionId\": 3,\n    \"enunciado\": \"¿Qué comando inicia un proyecto?\",\n    \"opciones\": [\n      \"npm init\",\n      \"npm start\",\n      \"node init\"\n    ],\n    \"indiceCorrecto\": 0\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"opciones\",\n        \"mensaje\": \"Las opciones no se pueden repetir\"\n      },\n      {\n        \"campo\": \"indiceCorrecto\",\n        \"mensaje\": \"La opción correcta no existe\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 No es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_NO_ES_CUESTIONARIO\",\n    \"message\": \"La lección no es un cuestionario\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Editar pregunta",
@@ -949,7 +1282,47 @@
               }
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 13,\n    \"leccionId\": 3,\n    \"enunciado\": \"¿Qué comando inicia un proyecto?\",\n    \"opciones\": [\n      \"npm init\",\n      \"npm start\",\n      \"node init\"\n    ],\n    \"indiceCorrecto\": 0\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "404 No existe",
+              "code": 404,
+              "status": "Not Found",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"PREGUNTA_NO_ENCONTRADA\",\n    \"message\": \"La pregunta no existe\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Eliminar pregunta",
@@ -968,7 +1341,29 @@
             },
             "description": "RF-14. 422 si deja vacío el cuestionario de un curso publicado."
           },
-          "response": []
+          "response": [
+            {
+              "name": "204 Eliminada",
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "_postman_previewlanguage": "json",
+              "body": ""
+            },
+            {
+              "name": "422 Última pregunta de un curso publicado",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CUESTIONARIO_SIN_PREGUNTAS\",\n    \"message\": \"No se puede dejar sin preguntas un cuestionario de un curso publicado\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         }
       ]
     }
