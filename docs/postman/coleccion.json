@@ -352,7 +352,21 @@
               "type": "noauth"
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"valor\": \"programacion\",\n      \"etiqueta\": \"Programación\"\n    },\n    {\n      \"valor\": \"diseno\",\n      \"etiqueta\": \"Diseño\"\n    },\n    {\n      \"valor\": \"idiomas\",\n      \"etiqueta\": \"Idiomas\"\n    },\n    {\n      \"valor\": \"datos\",\n      \"etiqueta\": \"Datos\"\n    },\n    {\n      \"valor\": \"negocios\",\n      \"etiqueta\": \"Negocios\"\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "Catálogo",
@@ -391,7 +405,47 @@
               "type": "noauth"
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 3,\n      \"titulo\": \"Inglés para programadores\",\n      \"descripcion\": \"Vocabulario y lectura técnica en inglés para el día a día del desarrollo.\",\n      \"categoria\": \"idiomas\",\n      \"nivel\": \"intermedio\",\n      \"portadaUrl\": null,\n      \"instructor\": {\n        \"id\": 2,\n        \"nombre\": \"Carlos Ruiz\"\n      },\n      \"totalLecciones\": 5\n    },\n    {\n      \"id\": 2,\n      \"titulo\": \"Diseño de interfaces\",\n      \"descripcion\": \"Principios de diseño visual para crear pantallas claras y usables.\",\n      \"categoria\": \"diseno\",\n      \"nivel\": \"basico\",\n      \"portadaUrl\": null,\n      \"instructor\": {\n        \"id\": 2,\n        \"nombre\": \"Carlos Ruiz\"\n      },\n      \"totalLecciones\": 5\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 2,\n    \"total\": 3,\n    \"totalPaginas\": 2\n  }\n}"
+            },
+            {
+              "name": "200 Sin resultados",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 9,\n    \"total\": 0,\n    \"totalPaginas\": 0\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"limit\",\n        \"mensaje\": \"Demasiado grande: se esperaba que número fuera <=50\"\n      }\n    ]\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Detalle de curso",
@@ -410,7 +464,34 @@
             },
             "description": "RF-05. Temario sin contenido. Con token de estudiante agrega \"inscrito\"."
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"titulo\": \"Node.js desde cero\",\n    \"descripcion\": \"Aprende a crear APIs REST con Node.js y Express, paso a paso.\",\n    \"categoria\": \"programacion\",\n    \"nivel\": \"basico\",\n    \"portadaUrl\": null,\n    \"instructor\": {\n      \"id\": 1,\n      \"nombre\": \"Ana Pérez\"\n    },\n    \"totalLecciones\": 5,\n    \"lecciones\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Introducción\",\n        \"tipo\": \"contenido\",\n        \"orden\": 1\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Instalar Node\",\n        \"tipo\": \"contenido\",\n        \"orden\": 2\n      },\n      {\n        \"id\": 3,\n        \"titulo\": \"Cuestionario 1\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 3\n      },\n      {\n        \"id\": 4,\n        \"titulo\": \"Express básico\",\n        \"tipo\": \"contenido\",\n        \"orden\": 4\n      },\n      {\n        \"id\": 5,\n        \"titulo\": \"Cuestionario final\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 5\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "404 No encontrado",
+              "code": 404,
+              "status": "Not Found",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_NO_ENCONTRADO\",\n    \"message\": \"El curso no existe\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Crear curso",
