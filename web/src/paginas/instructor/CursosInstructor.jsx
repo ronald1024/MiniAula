@@ -26,8 +26,13 @@ function ListaCursos({ cursos, nombreCategoria, alCambiar }) {
 }
 
 export default function CursosInstructor() {
-  const { nombreCategoria } = useCategorias();
+  const { nombreCategoria, recargarCategorias } = useCategorias();
   const { datos: cursos, error, cargando, recargar } = useFetch(listarCursosInstructor);
+
+  function reintentar() {
+    recargar();
+    recargarCategorias();
+  }
 
   return (
     <div className="space-y-6">
@@ -39,7 +44,7 @@ export default function CursosInstructor() {
         <EnlaceBoton to="/instructor/cursos/nuevo">Nuevo curso</EnlaceBoton>
       </div>
       {cargando && <Cargando texto="Cargando tus cursos..." />}
-      {error && <ErrorCarga error={error} alReintentar={recargar} />}
+      {error && <ErrorCarga error={error} alReintentar={reintentar} />}
       {cursos && !cargando && !error && <ListaCursos cursos={cursos} nombreCategoria={nombreCategoria} alCambiar={recargar} />}
     </div>
   );
