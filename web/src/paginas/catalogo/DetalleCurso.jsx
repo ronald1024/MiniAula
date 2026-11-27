@@ -10,7 +10,6 @@ import EnlaceBoton from '../../componentes/ui/EnlaceBoton.jsx';
 import ErrorCarga from '../../componentes/ui/ErrorCarga.jsx';
 import EstadoVacio from '../../componentes/ui/EstadoVacio.jsx';
 import Insignia from '../../componentes/ui/Insignia.jsx';
-import Tarjeta from '../../componentes/ui/Tarjeta.jsx';
 import { nombresNivel, textoLecciones } from '../../utilidades/cursos.js';
 
 function CursoNoEncontrado() {
@@ -28,8 +27,8 @@ function Resumen({ curso }) {
   const esDueno = usuario?.rol === 'instructor' && usuario.id === curso.instructor.id;
 
   return (
-    <Tarjeta className="space-y-4 p-0">
-      <Portada key={curso.portadaUrl} url={curso.portadaUrl} className="aspect-video w-full rounded-t-xl" />
+    <aside className="h-fit space-y-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <Portada key={curso.portadaUrl} url={curso.portadaUrl} className="aspect-video w-full" />
       <dl className="space-y-2 px-6 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-slate-500">Instructor</dt>
@@ -51,7 +50,7 @@ function Resumen({ curso }) {
           </EnlaceBoton>
         )}
       </div>
-    </Tarjeta>
+    </aside>
   );
 }
 
@@ -82,11 +81,16 @@ function ContenidoCurso({ curso, nombreCategoria }) {
 
 export default function DetalleCurso() {
   const { id } = useParams();
-  const { nombreCategoria } = useCategorias();
+  const { nombreCategoria, recargarCategorias } = useCategorias();
   const { datos: curso, error, cargando, recargar } = useFetch(() => obtenerCurso(id), [id]);
+
+  function reintentar() {
+    recargar();
+    recargarCategorias();
+  }
 
   if (cargando) return <Cargando texto="Cargando el curso..." />;
   if (error?.status === 404 || error?.status === 400) return <CursoNoEncontrado />;
-  if (error) return <ErrorCarga error={error} alReintentar={recargar} />;
+  if (error) return <ErrorCarga error={error} alReintentar={reintentar} />;
   return <ContenidoCurso curso={curso} nombreCategoria={nombreCategoria} />;
 }

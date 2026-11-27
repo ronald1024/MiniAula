@@ -27,6 +27,10 @@ function aParametros(filtros) {
   return parametros;
 }
 
+function textoPaginas(total) {
+  return total === 1 ? 'Todos los resultados están en la primera página.' : `Hay ${total} páginas de resultados.`;
+}
+
 function SinResultados({ hayFiltros, alLimpiar }) {
   return (
     <EstadoVacio
@@ -46,7 +50,7 @@ function Resultados({ datos, filtros, nombreCategoria, alCambiar }) {
   const { cursos, meta } = datos;
   if (cursos.length === 0 && meta.total > 0) {
     return (
-      <EstadoVacio titulo="Esta página no tiene cursos" descripcion={`Hay ${meta.totalPaginas} páginas de resultados.`}>
+      <EstadoVacio titulo="Esta página no tiene cursos" descripcion={textoPaginas(meta.totalPaginas)}>
         <Boton variante="secundario" onClick={() => alCambiar({ page: 1 })}>
           Ir a la primera página
         </Boton>
@@ -74,11 +78,16 @@ function Resultados({ datos, filtros, nombreCategoria, alCambiar }) {
 export default function Catalogo() {
   const [parametros, setParametros] = useSearchParams();
   const filtros = leerFiltros(parametros);
-  const { categorias, nombreCategoria } = useCategorias();
+  const { categorias, nombreCategoria, recargarCategorias } = useCategorias();
   const { datos, error, cargando, recargar } = useFetch(
     () => listarCatalogo(filtros),
     [filtros.q, filtros.categoria, filtros.page],
   );
+
+  function reintentar() {
+    recargar();
+    recargarCategorias();
+  }
 
   function cambiarFiltros(cambios) {
     setParametros(aParametros({ ...filtros, page: 1, ...cambios }));
@@ -93,7 +102,7 @@ export default function Catalogo() {
       </div>
       <FiltrosCatalogo filtros={filtros} categorias={categorias} alCambiar={cambiarFiltros} />
       {cargando && <Cargando texto="Buscando cursos..." />}
-      {error && <ErrorCarga error={error} alReintentar={recargar} />}
+      {error && <ErrorCarga error={error} alReintentar={reintentar} />}
       {datos && !cargando && !error && (
         <Resultados datos={datos} filtros={filtros} nombreCategoria={nombreCategoria} alCambiar={cambiarFiltros} />
       )}

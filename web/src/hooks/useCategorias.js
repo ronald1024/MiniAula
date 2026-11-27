@@ -3,7 +3,7 @@ import { listarCategorias } from '../servicios/cursos.js';
 import { useFetch } from './useFetch.js';
 
 export function useCategorias() {
-  const { datos } = useFetch(listarCategorias);
+  const { datos, recargar } = useFetch(listarCategorias);
   const categorias = datos ?? [];
 
   const nombreCategoria = useCallback(
@@ -11,5 +11,5 @@ export function useCategorias() {
     [datos],
   );
 
-  return { categorias, nombreCategoria };
+  return { categorias, nombreCategoria, recargarCategorias: recargar };
 }
