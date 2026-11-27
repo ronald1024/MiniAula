@@ -14,3 +14,13 @@ export async function verDetalle(req, res) {
   const curso = await servicio.obtenerDetalle(req.validated.params.id, req.user);
   res.json({ data: curso });
 }
+
+export async function crear(req, res) {
+  const curso = await servicio.crearCurso(req.user.id, req.validated.body);
+  res.status(201).json({ data: curso });
+}
+
+export async function editar(req, res) {
+  const curso = await servicio.editarCurso(req.curso, req.validated.body);
+  res.json({ data: curso });
+}

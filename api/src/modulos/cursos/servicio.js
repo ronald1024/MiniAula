@@ -37,3 +37,11 @@ export async function obtenerDetalle(id, usuario) {
     lecciones: curso.lecciones.map(({ id, titulo, tipo, orden }) => ({ id, titulo, tipo, orden })),
   };
 }
+
+export function crearCurso(instructorId, datos) {
+  return repositorio.crear({ ...datos, instructorId });
+}
+
+export function editarCurso(curso, datos) {
+  return repositorio.actualizar(curso, datos);
+}

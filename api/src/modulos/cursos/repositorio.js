@@ -39,6 +39,14 @@ export async function estaInscrito(cursoId, estudianteId) {
   return total > 0;
 }
 
+export function crear(datos) {
+  return Curso.create(datos);
+}
+
+export function actualizar(curso, datos) {
+  return curso.update(datos);
+}
+
 export function listarPublicados({ q, categoria, limit, offset }) {
   return Curso.findAndCountAll({
     where: filtrarPublicados({ q, categoria }),
