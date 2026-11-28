@@ -1112,7 +1112,34 @@
             },
             "description": "RF-16. Inscritos, progreso promedio, nota promedio y mayor caída."
           },
-          "response": []
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"curso\": {\n      \"id\": 1,\n      \"titulo\": \"Node.js desde cero\"\n    },\n    \"inscritos\": 3,\n    \"completaron\": 0,\n    \"progresoPromedio\": 47,\n    \"notaPromedio\": 100,\n    \"lecciones\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Introducción\",\n        \"tipo\": \"contenido\",\n        \"orden\": 1,\n        \"llegaron\": 3,\n        \"detenidos\": 0\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Instalar Node\",\n        \"tipo\": \"contenido\",\n        \"orden\": 2,\n        \"llegaron\": 3,\n        \"detenidos\": 1\n      },\n      {\n        \"id\": 3,\n        \"titulo\": \"Cuestionario 1\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 3,\n        \"llegaron\": 2,\n        \"detenidos\": 1\n      },\n      {\n        \"id\": 4,\n        \"titulo\": \"Express básico\",\n        \"tipo\": \"contenido\",\n        \"orden\": 4,\n        \"llegaron\": 1,\n        \"detenidos\": 0\n      },\n      {\n        \"id\": 5,\n        \"titulo\": \"Cuestionario final\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 5,\n        \"llegaron\": 1,\n        \"detenidos\": 1\n      }\n    ],\n    \"mayorCaida\": {\n      \"leccionId\": 2,\n      \"titulo\": \"Instalar Node\",\n      \"detenidos\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
         }
       ]
     },
