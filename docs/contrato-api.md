@@ -528,7 +528,7 @@ En los demás errores `details` es `null`, salvo donde se indica lo contrario.
 | `ROL_NO_PERMITIDO` | 403 | El rol del usuario no puede usar esa ruta |
 | `NO_ES_DUENO` | 403 | El instructor no es dueño del curso (RN-07) |
 | `NO_INSCRITO` | 403 | El estudiante no está inscrito en el curso |
-| `LECCION_BLOQUEADA` | 403 | La lección anterior no está completada o aprobada (RN-01) |
+| `LECCION_BLOQUEADA` | 403 | La lección anterior no está completada o aprobada (RN-01). `details` trae `{ "cursoId": 1 }` para que el frontend muestre el temario |
 | `SIN_INTENTOS` | 403 | Ya usó los 3 intentos del cuestionario (RN-03) |
 | `CURSO_NO_ENCONTRADO` | 404 | No existe o no es visible para ese usuario |
 | `LECCION_NO_ENCONTRADA` | 404 | |
@@ -562,7 +562,7 @@ En los demás errores `details` es `null`, salvo donde se indica lo contrario.
 **Frontend**
 - **Interceptor de axios:** ante un 401 cierra la sesión y redirige al login, **excepto** en `/auth/login` y `/auth/register`, donde el 401 solo significa credenciales incorrectas.
 - **Errores de validación:** cuando llega un `VALIDATION_ERROR`, se recorre `details` y cada mensaje se muestra junto a su campo del formulario (RT-F05).
-- **Lección bloqueada:** ante un 403 `LECCION_BLOQUEADA`, se muestra un aviso y se vuelve al temario.
+- **Lección bloqueada:** ante un 403 `LECCION_BLOQUEADA`, se muestra un aviso y el temario del curso, que se busca con el `cursoId` que llega en `details`.
 - **Desempaquetado de respuestas:** los servicios de `src/api/` devuelven `response.data.data`, así los componentes reciben directamente el objeto.
 
 ---
@@ -576,3 +576,4 @@ En los demás errores `details` es `null`, salvo donde se indica lo contrario.
 5. **Después de aprobar** un cuestionario se puede seguir rindiendo mientras queden intentos, y se conserva la mejor nota.
 6. **El registro devuelve token,** así el usuario queda logueado al registrarse.
 7. **Rate limit del login:** 5 intentos cada 15 minutos por IP.
+8. **Cambios en un cuestionario ya rendido:** si el instructor cambia las preguntas o la `notaMinima` después de que hubo intentos, se conserva lo que ya estaba aprobado y la mejor nota guardada. No se recalcula, para que ningún estudiante pierda una lección que ya aprobó. Los intentos nuevos se califican con las preguntas y la nota mínima actuales.
