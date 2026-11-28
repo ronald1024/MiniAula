@@ -302,13 +302,14 @@ Se valida con una unión de Zod discriminada por `tipo`:
 - **contenido:** `titulo` de 3 a 150 caracteres; `contenido` de hasta 20000 caracteres y `videoUrl` como URL, los dos opcionales pero **al menos uno**; `notaMinima` no se permite.
 - **cuestionario:** `titulo` de 3 a 150 caracteres; `notaMinima` entero de 1 a 100; `contenido` y `videoUrl` no se permiten.
 - `orden` lo asigna el servidor al final de la lista.
+- Se recalcula `completado` de las inscripciones del curso: quien había terminado el curso deja de tenerlo completo hasta hacer la lección nueva.
 
 **201**: `{ "data": Leccion }`
 
 **Errores:** 400 · 403 `NO_ES_DUENO` · 404 `CURSO_NO_ENCONTRADO`
 
 #### 15. `PUT /lecciones/:id` · Dueño
-El mismo body que al crear, **sin `tipo`**: el tipo no se puede cambiar, y si viene responde 400.
+El mismo body que al crear, **sin `tipo`**: el tipo no se puede cambiar, y si viene responde 400. Reemplaza la lección completa: en una de contenido, el campo `contenido` o `videoUrl` que no se envía queda en `null`.
 
 **200**: `{ "data": Leccion }`
 
@@ -317,7 +318,8 @@ El mismo body que al crear, **sin `tipo`**: el tipo no se puede cambiar, y si vi
 #### 16. `DELETE /lecciones/:id` · Dueño
 **204**. Al borrar:
 - se borran en cascada sus preguntas y el progreso de esa lección;
-- se **reenumera el `orden`** de las lecciones restantes (1, 2, 3…) dentro de una transacción.
+- se **reenumera el `orden`** de las lecciones restantes (1, 2, 3…) dentro de una transacción;
+- se recalcula `completado` de las inscripciones del curso.
 
 **Errores:** 403 · 404 · 422 `CURSO_SIN_LECCIONES` (si el curso está publicado y esta es su única lección)
 
