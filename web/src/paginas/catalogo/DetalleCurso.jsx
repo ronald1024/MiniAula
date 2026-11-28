@@ -4,6 +4,7 @@ import { useCategorias } from '../../hooks/useCategorias.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { obtenerCurso } from '../../servicios/cursos.js';
 import Portada from '../../componentes/cursos/Portada.jsx';
+import BotonInscripcion from '../../componentes/inscripciones/BotonInscripcion.jsx';
 import Temario from '../../componentes/cursos/Temario.jsx';
 import Cargando from '../../componentes/ui/Cargando.jsx';
 import EnlaceBoton from '../../componentes/ui/EnlaceBoton.jsx';
@@ -44,6 +45,7 @@ function Resumen({ curso }) {
         </div>
       </dl>
       <div className="px-6 pb-6">
+        <BotonInscripcion key={curso.id} cursoId={curso.id} inscrito={curso.inscrito} />
         {esDueno && (
           <EnlaceBoton variante="secundario" to={`/instructor/cursos/${curso.id}/editar`} className="w-full">
             Editar curso
