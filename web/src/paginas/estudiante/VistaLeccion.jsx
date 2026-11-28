@@ -15,6 +15,10 @@ function mensajeDeError(error) {
   return error.message;
 }
 
+function buscarCursoId(leccion, estadoNavegacion) {
+  return leccion.datos?.cursoId ?? leccion.error?.details?.cursoId ?? estadoNavegacion?.cursoId ?? null;
+}
+
 function CuerpoLeccion({ leccion, siguiente, alCambiar }) {
   return (
     <div className="space-y-6">
@@ -54,7 +58,7 @@ export default function VistaLeccion() {
   const leccionId = Number(id);
   const ubicacion = useLocation();
   const leccion = useFetch(() => obtenerLeccion(leccionId), [leccionId]);
-  const cursoId = leccion.datos?.cursoId ?? ubicacion.state?.cursoId ?? null;
+  const cursoId = buscarCursoId(leccion, ubicacion.state);
   const progreso = useProgreso(cursoId);
   const siguiente = buscarSiguienteLeccion(progreso.datos, leccionId);
 

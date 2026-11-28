@@ -15,8 +15,8 @@ export class AppError extends Error {
     return new AppError(401, code, message);
   }
 
-  static forbidden(code, message) {
-    return new AppError(403, code, message);
+  static forbidden(code, message, details = null) {
+    return new AppError(403, code, message, details);
   }
 
   static notFound(code, message) {

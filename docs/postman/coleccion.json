@@ -1341,7 +1341,7 @@
                 }
               ],
               "_postman_previewlanguage": "json",
-              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": null\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": {\n      \"cursoId\": 1\n    }\n  }\n}"
             },
             {
               "name": "403 No inscrito",
@@ -1401,7 +1401,7 @@
                 }
               ],
               "_postman_previewlanguage": "json",
-              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": null\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": {\n      \"cursoId\": 1\n    }\n  }\n}"
             },
             {
               "name": "422 Es cuestionario",
