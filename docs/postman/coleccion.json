@@ -1,0 +1,1791 @@
+{
+  "info": {
+    "name": "MiniAula API",
+    "description": "Colección de la API de MiniAula, generada desde docs/contrato-api.md. Primero corre \"Iniciar sesión\": el script guarda el token en el entorno. Usuarios del seed: ana@miniaula.test y carlos@miniaula.test (instructores), lucia@, mateo@ y sofia@miniaula.test (estudiantes); contraseña Secreta123.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Autenticación y perfil (A)",
+      "item": [
+        {
+          "name": "Registrarse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "RF-01. Crea un usuario con rol y devuelve el token, así queda logueado. Responde 409 EMAIL_EN_USO si el email ya existe.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@miniaula.test\",\n  \"password\": \"Secreta123\",\n  \"rol\": \"estudiante\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Creado",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIs...\",\n    \"usuario\": {\n      \"id\": 3,\n      \"nombre\": \"Lucía Gómez\",\n      \"email\": \"lucia@miniaula.test\",\n      \"rol\": \"estudiante\",\n      \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"password\",\n        \"mensaje\": \"La contraseña debe tener al menos un número\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Email en uso",
+              "code": 409,
+              "status": "Conflict",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"EMAIL_EN_USO\",\n    \"message\": \"Ese email ya está registrado\",\n    \"details\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  pm.environment.set(\"token\", pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "RF-02. Devuelve el token y el usuario. El script de pruebas guarda el token en el entorno. Rate limit: 5 intentos fallidos cada 15 minutos por IP.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucia@miniaula.test\",\n  \"password\": \"Secreta123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIs...\",\n    \"usuario\": {\n      \"id\": 3,\n      \"nombre\": \"Lucía Gómez\",\n      \"email\": \"lucia@miniaula.test\",\n      \"rol\": \"estudiante\",\n      \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 Credenciales inválidas",
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CREDENCIALES_INVALIDAS\",\n    \"message\": \"Email o contraseña incorrectos\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "429 Demasiados intentos",
+              "code": 429,
+              "status": "Too Many Requests",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"DEMASIADOS_INTENTOS\",\n    \"message\": \"Demasiados intentos de inicio de sesión. Intenta de nuevo en 15 minutos.\",\n    \"details\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  pm.environment.set(\"token\", pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver mi perfil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "RF-03. Datos del usuario del token. Nunca incluye passwordHash."
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Lucía Gómez\",\n    \"email\": \"lucia@miniaula.test\",\n    \"rol\": \"estudiante\",\n    \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Sin token",
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"TOKEN_REQUERIDO\",\n    \"message\": \"Debes iniciar sesión\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Editar mi perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "RF-03. Todos los campos son opcionales, pero debe venir al menos uno. passwordNueva exige passwordActual. Si viene rol responde 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía G.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Lucía Gómez\",\n    \"email\": \"lucia@miniaula.test\",\n    \"rol\": \"estudiante\",\n    \"creadoEn\": \"2026-11-19T23:50:59.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Campo no editable",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"body\",\n        \"mensaje\": \"No se puede editar: rol\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Email en uso",
+              "code": 409,
+              "status": "Conflict",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"EMAIL_EN_USO\",\n    \"message\": \"Ese email ya está registrado\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 Contraseña actual incorrecta",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"PASSWORD_ACTUAL_INCORRECTA\",\n    \"message\": \"La contraseña actual no es correcta\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cursos (A)",
+      "item": [
+        {
+          "name": "Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "description": "Extra. Lista única de categorías para filtros y selects.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"valor\": \"programacion\",\n      \"etiqueta\": \"Programación\"\n    },\n    {\n      \"valor\": \"diseno\",\n      \"etiqueta\": \"Diseño\"\n    },\n    {\n      \"valor\": \"idiomas\",\n      \"etiqueta\": \"Idiomas\"\n    },\n    {\n      \"valor\": \"datos\",\n      \"etiqueta\": \"Datos\"\n    },\n    {\n      \"valor\": \"negocios\",\n      \"etiqueta\": \"Negocios\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Catálogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos?q=node&categoria=programacion&page=1&limit=9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "node"
+                },
+                {
+                  "key": "categoria",
+                  "value": "programacion"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "9"
+                }
+              ]
+            },
+            "description": "RF-04, RN-05. Solo cursos publicados, con búsqueda por título, filtro por categoría y paginación.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 3,\n      \"titulo\": \"Inglés para programadores\",\n      \"descripcion\": \"Vocabulario y lectura técnica en inglés para el día a día del desarrollo.\",\n      \"categoria\": \"idiomas\",\n      \"nivel\": \"intermedio\",\n      \"portadaUrl\": null,\n      \"instructor\": {\n        \"id\": 2,\n        \"nombre\": \"Carlos Ruiz\"\n      },\n      \"totalLecciones\": 5\n    },\n    {\n      \"id\": 2,\n      \"titulo\": \"Diseño de interfaces\",\n      \"descripcion\": \"Principios de diseño visual para crear pantallas claras y usables.\",\n      \"categoria\": \"diseno\",\n      \"nivel\": \"basico\",\n      \"portadaUrl\": null,\n      \"instructor\": {\n        \"id\": 2,\n        \"nombre\": \"Carlos Ruiz\"\n      },\n      \"totalLecciones\": 5\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 2,\n    \"total\": 3,\n    \"totalPaginas\": 2\n  }\n}"
+            },
+            {
+              "name": "200 Sin resultados",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 9,\n    \"total\": 0,\n    \"totalPaginas\": 0\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"limit\",\n        \"mensaje\": \"Demasiado grande: se esperaba que número fuera <=50\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detalle de curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "1"
+              ]
+            },
+            "description": "RF-05. Temario sin contenido. Con token de estudiante agrega \"inscrito\"."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"titulo\": \"Node.js desde cero\",\n    \"descripcion\": \"Aprende a crear APIs REST con Node.js y Express, paso a paso.\",\n    \"categoria\": \"programacion\",\n    \"nivel\": \"basico\",\n    \"portadaUrl\": null,\n    \"instructor\": {\n      \"id\": 1,\n      \"nombre\": \"Ana Pérez\"\n    },\n    \"totalLecciones\": 5,\n    \"lecciones\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Introducción\",\n        \"tipo\": \"contenido\",\n        \"orden\": 1\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Instalar Node\",\n        \"tipo\": \"contenido\",\n        \"orden\": 2\n      },\n      {\n        \"id\": 3,\n        \"titulo\": \"Cuestionario 1\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 3\n      },\n      {\n        \"id\": 4,\n        \"titulo\": \"Express básico\",\n        \"tipo\": \"contenido\",\n        \"orden\": 4\n      },\n      {\n        \"id\": 5,\n        \"titulo\": \"Cuestionario final\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 5\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "404 No encontrado",
+              "code": 404,
+              "status": "Not Found",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_NO_ENCONTRADO\",\n    \"message\": \"El curso no existe\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear curso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos"
+              ]
+            },
+            "description": "RF-06. Solo instructor. Nace en borrador.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Curso de prueba\",\n  \"descripcion\": \"Descripción del curso de prueba.\",\n  \"categoria\": \"programacion\",\n  \"nivel\": \"basico\",\n  \"portadaUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Creado",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"estado\": \"borrador\",\n    \"id\": 5,\n    \"titulo\": \"Curso de prueba\",\n    \"descripcion\": \"Descripción del curso de prueba.\",\n    \"categoria\": \"programacion\",\n    \"nivel\": \"basico\",\n    \"portadaUrl\": null,\n    \"instructorId\": 1,\n    \"actualizadoEn\": \"2026-11-27T15:45:14.815Z\",\n    \"creadoEn\": \"2026-11-27T15:45:14.815Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"titulo\",\n        \"mensaje\": \"El título debe tener al menos 3 caracteres\"\n      },\n      {\n        \"campo\": \"descripcion\",\n        \"mensaje\": \"La descripción es obligatoria\"\n      },\n      {\n        \"campo\": \"categoria\",\n        \"mensaje\": \"La categoría no existe\"\n      },\n      {\n        \"campo\": \"nivel\",\n        \"mensaje\": \"El nivel debe ser basico, intermedio o avanzado\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Rol no permitido",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"ROL_NO_PERMITIDO\",\n    \"message\": \"Tu rol no tiene permiso para esta acción\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Editar curso",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4"
+              ]
+            },
+            "description": "RF-06, RN-07. Solo el dueño. El estado no se cambia aquí.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"SQL práctico\",\n  \"descripcion\": \"Consultas, uniones y agregaciones con ejemplos reales.\",\n  \"categoria\": \"datos\",\n  \"nivel\": \"intermedio\",\n  \"portadaUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 4,\n    \"titulo\": \"SQL práctico\",\n    \"descripcion\": \"Consultas, uniones y agregaciones con ejemplos reales.\",\n    \"categoria\": \"datos\",\n    \"nivel\": \"intermedio\",\n    \"estado\": \"borrador\",\n    \"portadaUrl\": null,\n    \"instructorId\": 1,\n    \"creadoEn\": \"2026-11-27T15:44:11.000Z\",\n    \"actualizadoEn\": \"2026-11-27T15:45:11.000Z\"\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar curso",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4"
+              ]
+            },
+            "description": "RN-06. Responde 409 CURSO_CON_INSCRITOS si tiene inscritos."
+          },
+          "response": [
+            {
+              "name": "204 Eliminado",
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "_postman_previewlanguage": "text",
+              "body": ""
+            },
+            {
+              "name": "409 Curso con inscritos",
+              "code": 409,
+              "status": "Conflict",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_CON_INSCRITOS\",\n    \"message\": \"El curso tiene inscritos: solo se puede archivar\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cambiar estado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4",
+                "estado"
+              ]
+            },
+            "description": "RF-07, RN-05. Publicar exige al menos una lección y cuestionarios con preguntas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"publicado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Publicado",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 4,\n    \"titulo\": \"SQL práctico\",\n    \"descripcion\": \"Consultas, uniones y agregaciones con ejemplos reales.\",\n    \"categoria\": \"datos\",\n    \"nivel\": \"intermedio\",\n    \"estado\": \"publicado\",\n    \"portadaUrl\": null,\n    \"instructorId\": 1,\n    \"creadoEn\": \"2026-11-27T15:44:11.000Z\",\n    \"actualizadoEn\": \"2026-11-27T15:45:14.892Z\"\n  }\n}"
+            },
+            {
+              "name": "422 Transición inválida",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"TRANSICION_INVALIDA\",\n    \"message\": \"No se puede pasar de borrador a archivado\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 Curso sin lecciones",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_SIN_LECCIONES\",\n    \"message\": \"El curso necesita al menos una lección para publicarse\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 Cuestionario sin preguntas",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CUESTIONARIO_SIN_PREGUNTAS\",\n    \"message\": \"Cada cuestionario necesita al menos una pregunta\",\n    \"details\": [\n      {\n        \"leccionId\": 18,\n        \"titulo\": \"Cuestionario final\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mis cursos (instructor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "cursos"
+              ]
+            },
+            "description": "RF-06. Todos los cursos del instructor en cualquier estado."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 4,\n      \"titulo\": \"SQL práctico\",\n      \"estado\": \"borrador\",\n      \"categoria\": \"datos\",\n      \"nivel\": \"intermedio\",\n      \"portadaUrl\": null,\n      \"totalLecciones\": 2,\n      \"totalInscritos\": 0,\n      \"actualizadoEn\": \"2026-11-27T15:45:11.000Z\"\n    },\n    {\n      \"id\": 1,\n      \"titulo\": \"Node.js desde cero\",\n      \"estado\": \"publicado\",\n      \"categoria\": \"programacion\",\n      \"nivel\": \"basico\",\n      \"portadaUrl\": null,\n      \"totalLecciones\": 5,\n      \"totalInscritos\": 3,\n      \"actualizadoEn\": \"2026-11-27T15:45:11.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Curso para el editor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "cursos",
+                "1"
+              ]
+            },
+            "description": "Extra. Curso con lecciones completas para el editor."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"titulo\": \"Node.js desde cero\",\n    \"descripcion\": \"Aprende a crear APIs REST con Node.js y Express, paso a paso.\",\n    \"categoria\": \"programacion\",\n    \"nivel\": \"basico\",\n    \"portadaUrl\": null,\n    \"estado\": \"publicado\",\n    \"totalInscritos\": 3,\n    \"lecciones\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Introducción\",\n        \"tipo\": \"contenido\",\n        \"orden\": 1,\n        \"contenido\": \"Qué es Node.js y para qué sirve.\",\n        \"videoUrl\": \"https://www.youtube.com/watch?v=TlB_eWDSMt4\",\n        \"notaMinima\": null,\n        \"totalPreguntas\": 0\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Instalar Node\",\n        \"tipo\": \"contenido\",\n        \"orden\": 2,\n        \"contenido\": \"Cómo instalar Node.js y npm en tu computadora.\",\n        \"videoUrl\": null,\n        \"notaMinima\": null,\n        \"totalPreguntas\": 0\n      },\n      {\n        \"id\": 3,\n        \"titulo\": \"Cuestionario 1\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 3,\n        \"contenido\": null,\n        \"videoUrl\": null,\n        \"notaMinima\": 70,\n        \"totalPreguntas\": 3\n      },\n      {\n        \"id\": 4,\n        \"titulo\": \"Express básico\",\n        \"tipo\": \"contenido\",\n        \"orden\": 4,\n        \"contenido\": \"Crear un servidor con Express y definir rutas.\",\n        \"videoUrl\": null,\n        \"notaMinima\": null,\n        \"totalPreguntas\": 0\n      },\n      {\n        \"id\": 5,\n        \"titulo\": \"Cuestionario final\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 5,\n        \"contenido\": null,\n        \"videoUrl\": null,\n        \"notaMinima\": 70,\n        \"totalPreguntas\": 3\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lecciones del instructor (A)",
+      "item": [
+        {
+          "name": "Crear lección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4/lecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4",
+                "lecciones"
+              ]
+            },
+            "description": "RF-08. Contenido o cuestionario; el orden lo asigna el servidor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"contenido\",\n  \"titulo\": \"Agregaciones\",\n  \"contenido\": \"GROUP BY y funciones de agregación.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Contenido",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 18,\n    \"cursoId\": 4,\n    \"titulo\": \"Agrupar con GROUP BY\",\n    \"tipo\": \"contenido\",\n    \"orden\": 3,\n    \"contenido\": \"Cómo resumir filas con GROUP BY y funciones de agregación.\",\n    \"videoUrl\": \"https://www.youtube.com/watch?v=abcdefghijk\",\n    \"notaMinima\": null\n  }\n}"
+            },
+            {
+              "name": "201 Cuestionario",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 19,\n    \"cursoId\": 4,\n    \"titulo\": \"Cuestionario de SQL\",\n    \"tipo\": \"cuestionario\",\n    \"orden\": 4,\n    \"contenido\": null,\n    \"videoUrl\": null,\n    \"notaMinima\": 70\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"notaMinima\",\n        \"mensaje\": \"La nota mínima debe ser un número\"\n      },\n      {\n        \"campo\": \"body\",\n        \"mensaje\": \"Campo no permitido: contenido\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Editar lección",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/16",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "16"
+              ]
+            },
+            "description": "RF-08. Mismo cuerpo que al crear, sin tipo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Consultas SELECT\",\n  \"contenido\": \"Elegir columnas, filtrar con WHERE y ordenar.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 16,\n    \"cursoId\": 4,\n    \"titulo\": \"Consultas SELECT\",\n    \"tipo\": \"contenido\",\n    \"orden\": 1,\n    \"contenido\": \"Elegir columnas, filtrar con WHERE y ordenar con ORDER BY.\",\n    \"videoUrl\": null,\n    \"notaMinima\": null\n  }\n}"
+            },
+            {
+              "name": "400 Tipo no editable",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"body\",\n        \"mensaje\": \"Campo no permitido: tipo\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar lección",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/17",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "17"
+              ]
+            },
+            "description": "RF-08. Reenumera el orden de las restantes."
+          },
+          "response": [
+            {
+              "name": "204 Eliminada",
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "_postman_previewlanguage": "text",
+              "body": ""
+            },
+            {
+              "name": "422 Curso sin lecciones",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_SIN_LECCIONES\",\n    \"message\": \"Un curso publicado necesita al menos una lección\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reordenar lecciones",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/4/lecciones/orden",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "4",
+                "lecciones",
+                "orden"
+              ]
+            },
+            "description": "RF-09. Debe traer exactamente todos los IDs del curso.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leccionIds\": [\n    17,\n    16\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 19,\n      \"titulo\": \"Cuestionario de SQL\",\n      \"tipo\": \"cuestionario\",\n      \"orden\": 1\n    },\n    {\n      \"id\": 18,\n      \"titulo\": \"Agrupar con GROUP BY\",\n      \"tipo\": \"contenido\",\n      \"orden\": 2\n    },\n    {\n      \"id\": 17,\n      \"titulo\": \"Uniones con JOIN\",\n      \"tipo\": \"contenido\",\n      \"orden\": 3\n    },\n    {\n      \"id\": 16,\n      \"titulo\": \"Consultas SELECT\",\n      \"tipo\": \"contenido\",\n      \"orden\": 4\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 Orden inválido",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"ORDEN_INVALIDO\",\n    \"message\": \"La lista debe tener todas las lecciones del curso, una vez cada una\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Panel (A)",
+      "item": [
+        {
+          "name": "Resumen del curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/cursos/1/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "cursos",
+                "1",
+                "resumen"
+              ]
+            },
+            "description": "RF-16. Inscritos, progreso promedio, nota promedio y mayor caída."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"curso\": {\n      \"id\": 1,\n      \"titulo\": \"Node.js desde cero\"\n    },\n    \"inscritos\": 3,\n    \"completaron\": 0,\n    \"progresoPromedio\": 47,\n    \"notaPromedio\": 100,\n    \"lecciones\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Introducción\",\n        \"tipo\": \"contenido\",\n        \"orden\": 1,\n        \"llegaron\": 3,\n        \"detenidos\": 0\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Instalar Node\",\n        \"tipo\": \"contenido\",\n        \"orden\": 2,\n        \"llegaron\": 3,\n        \"detenidos\": 1\n      },\n      {\n        \"id\": 3,\n        \"titulo\": \"Cuestionario 1\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 3,\n        \"llegaron\": 2,\n        \"detenidos\": 1\n      },\n      {\n        \"id\": 4,\n        \"titulo\": \"Express básico\",\n        \"tipo\": \"contenido\",\n        \"orden\": 4,\n        \"llegaron\": 1,\n        \"detenidos\": 0\n      },\n      {\n        \"id\": 5,\n        \"titulo\": \"Cuestionario final\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 5,\n        \"llegaron\": 1,\n        \"detenidos\": 1\n      }\n    ],\n    \"mayorCaida\": {\n      \"leccionId\": 2,\n      \"titulo\": \"Instalar Node\",\n      \"detenidos\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inscripción y progreso (B)",
+      "item": [
+        {
+          "name": "Inscribirse",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/2/inscripcion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "2",
+                "inscripcion"
+              ]
+            },
+            "description": "RF-11, RN-04. Solo estudiantes. El curso debe estar publicado. Probar con lucia@miniaula.test en el curso 2."
+          },
+          "response": [
+            {
+              "name": "201 Inscrito",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 7,\n    \"cursoId\": 2,\n    \"estudianteId\": 3,\n    \"fechaInscripcion\": \"2026-11-27T15:21:49.782Z\",\n    \"completado\": false\n  }\n}"
+            },
+            {
+              "name": "403 Rol no permitido",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"ROL_NO_PERMITIDO\",\n    \"message\": \"Tu rol no tiene permiso para esta acción\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "404 Curso no publicado",
+              "code": 404,
+              "status": "Not Found",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CURSO_NO_ENCONTRADO\",\n    \"message\": \"El curso no existe o no está publicado\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "409 Ya inscrito",
+              "code": 409,
+              "status": "Conflict",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"YA_INSCRITO\",\n    \"message\": \"Ya estás inscrito en este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mis inscripciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/inscripciones/mias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inscripciones",
+                "mias"
+              ]
+            },
+            "description": "RF-13, RN-08. Solo las del token."
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"inscripcionId\": 1,\n      \"fechaInscripcion\": \"2026-11-27T15:21:43.000Z\",\n      \"completado\": false,\n      \"curso\": {\n        \"id\": 1,\n        \"titulo\": \"Node.js desde cero\",\n        \"categoria\": \"programacion\",\n        \"portadaUrl\": null,\n        \"estado\": \"publicado\",\n        \"instructor\": {\n          \"id\": 1,\n          \"nombre\": \"Ana Pérez\"\n        }\n      },\n      \"completadas\": 2,\n      \"total\": 5,\n      \"porcentaje\": 40,\n      \"leccionActualId\": 3\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Progreso del curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cursos/1/progreso",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cursos",
+                "1",
+                "progreso"
+              ]
+            },
+            "description": "RF-10, RN-01. Temario con el estado de cada lección."
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"cursoId\": 1,\n    \"titulo\": \"Node.js desde cero\",\n    \"completadas\": 2,\n    \"total\": 5,\n    \"porcentaje\": 40,\n    \"completado\": false,\n    \"leccionActualId\": 3,\n    \"lecciones\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Introducción\",\n        \"tipo\": \"contenido\",\n        \"orden\": 1,\n        \"estado\": \"completada\"\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Instalar Node\",\n        \"tipo\": \"contenido\",\n        \"orden\": 2,\n        \"estado\": \"completada\"\n      },\n      {\n        \"id\": 3,\n        \"titulo\": \"Cuestionario 1\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 3,\n        \"estado\": \"disponible\",\n        \"intentos\": 0,\n        \"mejorNota\": null\n      },\n      {\n        \"id\": 4,\n        \"titulo\": \"Express básico\",\n        \"tipo\": \"contenido\",\n        \"orden\": 4,\n        \"estado\": \"bloqueada\"\n      },\n      {\n        \"id\": 5,\n        \"titulo\": \"Cuestionario final\",\n        \"tipo\": \"cuestionario\",\n        \"orden\": 5,\n        \"estado\": \"bloqueada\",\n        \"intentos\": 0,\n        \"mejorNota\": null\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 No inscrito",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_INSCRITO\",\n    \"message\": \"No estás inscrito en este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver lección",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "3"
+              ]
+            },
+            "description": "RF-10, RN-01, RN-02. 403 LECCION_BLOQUEADA si la anterior no está completada."
+          },
+          "response": [
+            {
+              "name": "200 Cuestionario (sin indiceCorrecto)",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 3,\n    \"cursoId\": 1,\n    \"titulo\": \"Cuestionario 1\",\n    \"tipo\": \"cuestionario\",\n    \"orden\": 3,\n    \"notaMinima\": 70,\n    \"preguntas\": [\n      {\n        \"id\": 1,\n        \"enunciado\": \"¿Qué es Node.js?\",\n        \"opciones\": [\n          \"Un navegador\",\n          \"Un entorno para ejecutar JavaScript en el servidor\",\n          \"Una base de datos\"\n        ]\n      }\n    ],\n    \"intentos\": 0,\n    \"intentosRestantes\": 3,\n    \"mejorNota\": null,\n    \"aprobada\": false\n  }\n}"
+            },
+            {
+              "name": "403 Lección bloqueada",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": {\n      \"cursoId\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "403 No inscrito",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_INSCRITO\",\n    \"message\": \"No estás inscrito en este curso\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Completar lección",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/4/completar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "4",
+                "completar"
+              ]
+            },
+            "description": "RF-12. Idempotente. 422 si es un cuestionario. Con lucia@miniaula.test la lección 4 está bloqueada hasta aprobar el cuestionario 3."
+          },
+          "response": [
+            {
+              "name": "200 Completada",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"leccionId\": 4,\n    \"completada\": true,\n    \"progresoCurso\": {\n      \"completadas\": 3,\n      \"total\": 5,\n      \"porcentaje\": 60,\n      \"cursoCompletado\": false\n    }\n  }\n}"
+            },
+            {
+              "name": "403 Lección bloqueada",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_BLOQUEADA\",\n    \"message\": \"Completa la lección anterior para desbloquear esta\",\n    \"details\": {\n      \"cursoId\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "422 Es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_ES_CUESTIONARIO\",\n    \"message\": \"Un cuestionario se completa aprobándolo\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cuestionarios (B)",
+      "item": [
+        {
+          "name": "Rendir cuestionario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/3/intentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "3",
+                "intentos"
+              ]
+            },
+            "description": "RF-15, RN-02, RN-03. Una respuesta por pregunta. Máximo 3 intentos, con bloqueo de fila para que dos intentos simultáneos no superen el límite. Se guarda la mejor nota y no se dice qué preguntas estaban mal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"respuestas\": [\n    {\n      \"preguntaId\": 1,\n      \"indice\": 1\n    },\n    {\n      \"preguntaId\": 2,\n      \"indice\": 0\n    },\n    {\n      \"preguntaId\": 3,\n      \"indice\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Aprobado",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"nota\": 100,\n    \"aprobado\": true,\n    \"correctas\": 3,\n    \"totalPreguntas\": 3,\n    \"notaMinima\": 70,\n    \"intento\": 2,\n    \"intentosRestantes\": 1,\n    \"mejorNota\": 100,\n    \"leccionAprobada\": true,\n    \"progresoCurso\": {\n      \"completadas\": 3,\n      \"total\": 5,\n      \"porcentaje\": 60,\n      \"cursoCompletado\": false\n    }\n  }\n}"
+            },
+            {
+              "name": "400 Forma inválida",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"respuestas\",\n        \"mensaje\": \"respuestas debe ser una lista\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Sin intentos",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"SIN_INTENTOS\",\n    \"message\": \"Ya usaste los 3 intentos de este cuestionario\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 Respuestas inválidas",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"RESPUESTAS_INVALIDAS\",\n    \"message\": \"Debes responder todas las preguntas\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 No es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_NO_ES_CUESTIONARIO\",\n    \"message\": \"La lección no es un cuestionario\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Preguntas para el editor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instructor/lecciones/3/preguntas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instructor",
+                "lecciones",
+                "3",
+                "preguntas"
+              ]
+            },
+            "description": "Extra. Incluye indiceCorrecto, solo para el dueño."
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"leccionId\": 3,\n      \"enunciado\": \"¿Qué es Node.js?\",\n      \"opciones\": [\n        \"Un navegador\",\n        \"Un entorno para ejecutar JavaScript en el servidor\",\n        \"Una base de datos\"\n      ],\n      \"indiceCorrecto\": 1\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 No es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_NO_ES_CUESTIONARIO\",\n    \"message\": \"La lección no es un cuestionario\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear pregunta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lecciones/3/preguntas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecciones",
+                "3",
+                "preguntas"
+              ]
+            },
+            "description": "RF-14, RN-07.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"¿Qué comando inicia un proyecto?\",\n  \"opciones\": [\n    \"npm init\",\n    \"npm start\",\n    \"node init\"\n  ],\n  \"indiceCorrecto\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Creada",
+              "code": 201,
+              "status": "Created",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 13,\n    \"leccionId\": 3,\n    \"enunciado\": \"¿Qué comando inicia un proyecto?\",\n    \"opciones\": [\n      \"npm init\",\n      \"npm start\",\n      \"node init\"\n    ],\n    \"indiceCorrecto\": 0\n  }\n}"
+            },
+            {
+              "name": "400 Datos inválidos",
+              "code": 400,
+              "status": "Bad Request",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos inválidos\",\n    \"details\": [\n      {\n        \"campo\": \"opciones\",\n        \"mensaje\": \"Las opciones no se pueden repetir\"\n      },\n      {\n        \"campo\": \"indiceCorrecto\",\n        \"mensaje\": \"La opción correcta no existe\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "422 No es cuestionario",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"LECCION_NO_ES_CUESTIONARIO\",\n    \"message\": \"La lección no es un cuestionario\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Editar pregunta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/preguntas/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preguntas",
+                "1"
+              ]
+            },
+            "description": "RF-14, RN-07.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"¿Qué es Node.js?\",\n  \"opciones\": [\n    \"Un navegador\",\n    \"Un entorno para ejecutar JavaScript en el servidor\",\n    \"Una base de datos\"\n  ],\n  \"indiceCorrecto\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Correcto",
+              "code": 200,
+              "status": "OK",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"data\": {\n    \"id\": 13,\n    \"leccionId\": 3,\n    \"enunciado\": \"¿Qué comando inicia un proyecto?\",\n    \"opciones\": [\n      \"npm init\",\n      \"npm start\",\n      \"node init\"\n    ],\n    \"indiceCorrecto\": 0\n  }\n}"
+            },
+            {
+              "name": "403 No es dueño",
+              "code": 403,
+              "status": "Forbidden",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"NO_ES_DUENO\",\n    \"message\": \"No eres el dueño de este curso\",\n    \"details\": null\n  }\n}"
+            },
+            {
+              "name": "404 No existe",
+              "code": 404,
+              "status": "Not Found",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"PREGUNTA_NO_ENCONTRADA\",\n    \"message\": \"La pregunta no existe\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar pregunta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/preguntas/12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "preguntas",
+                "12"
+              ]
+            },
+            "description": "RF-14. 422 si deja vacío el cuestionario de un curso publicado."
+          },
+          "response": [
+            {
+              "name": "204 Eliminada",
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "_postman_previewlanguage": "json",
+              "body": ""
+            },
+            {
+              "name": "422 Última pregunta de un curso publicado",
+              "code": 422,
+              "status": "Unprocessable Entity",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"error\": {\n    \"code\": \"CUESTIONARIO_SIN_PREGUNTAS\",\n    \"message\": \"No se puede dejar sin preguntas un cuestionario de un curso publicado\",\n    \"details\": null\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
