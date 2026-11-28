@@ -1,10 +1,20 @@
 import { Op } from 'sequelize';
-import { estadosCurso } from '../../constants/enums.js';
+import { estadosCurso, tiposLeccion } from '../../constants/enums.js';
 import { Curso, Inscripcion, Leccion, Usuario, sequelize } from '../../modelos/index.js';
 
 const totalLecciones = [
   sequelize.literal('(SELECT COUNT(*) FROM lecciones WHERE lecciones.cursoId = `Curso`.`id`)'),
   'totalLecciones',
+];
+
+const totalInscritos = [
+  sequelize.literal('(SELECT COUNT(*) FROM inscripciones WHERE inscripciones.cursoId = `Curso`.`id`)'),
+  'totalInscritos',
+];
+
+const totalPreguntas = [
+  sequelize.literal('(SELECT COUNT(*) FROM preguntas WHERE preguntas.leccionId = `lecciones`.`id`)'),
+  'totalPreguntas',
 ];
 
 const instructor = { model: Usuario, as: 'instructor', attributes: ['id', 'nombre'] };
@@ -39,6 +49,38 @@ export async function estaInscrito(cursoId, estudianteId) {
   return total > 0;
 }
 
+export function crear(datos) {
+  return Curso.create(datos);
+}
+
+export function actualizar(curso, datos) {
+  return curso.update(datos);
+}
+
+export function contarInscritos(cursoId) {
+  return Inscripcion.count({ where: { cursoId } });
+}
+
+export function eliminar(curso) {
+  return curso.destroy();
+}
+
+export function contarLecciones(cursoId) {
+  return Leccion.count({ where: { cursoId } });
+}
+
+const sinPreguntas = sequelize.literal(
+  'NOT EXISTS (SELECT 1 FROM preguntas WHERE preguntas.leccionId = `Leccion`.`id`)',
+);
+
+export function listarCuestionariosSinPreguntas(cursoId) {
+  return Leccion.findAll({
+    where: { cursoId, tipo: tiposLeccion.cuestionario, [Op.and]: sinPreguntas },
+    attributes: ['id', 'titulo'],
+    order: [['orden', 'ASC']],
+  });
+}
+
 export function listarPublicados({ q, categoria, limit, offset }) {
   return Curso.findAndCountAll({
     where: filtrarPublicados({ q, categoria }),
@@ -50,5 +92,33 @@ export function listarPublicados({ q, categoria, limit, offset }) {
     ],
     limit,
     offset,
+  });
+}
+
+export function listarDelInstructor(instructorId) {
+  return Curso.findAll({
+    where: { instructorId },
+    attributes: ['id', 'titulo', 'estado', 'categoria', 'nivel', 'portadaUrl', 'actualizadoEn', totalLecciones, totalInscritos],
+    order: [
+      ['creadoEn', 'DESC'],
+      ['id', 'DESC'],
+    ],
+  });
+}
+
+const leccionesCompletas = {
+  model: Leccion,
+  as: 'lecciones',
+  attributes: ['id', 'titulo', 'tipo', 'orden', 'contenido', 'videoUrl', 'notaMinima', totalPreguntas],
+};
+
+export function buscarParaEditor(id) {
+  return Curso.findByPk(id, {
+    attributes: ['id', 'titulo', 'descripcion', 'categoria', 'nivel', 'portadaUrl', 'estado', totalInscritos],
+    include: leccionesCompletas,
+    order: [
+      [leccionesCompletas, 'orden', 'ASC'],
+      [leccionesCompletas, 'id', 'ASC'],
+    ],
   });
 }
