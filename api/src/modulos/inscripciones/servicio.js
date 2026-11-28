@@ -19,7 +19,9 @@ export async function calcularProgresoDeInscripcion(inscripcion, transaccion = n
 export function verificarDesbloqueo(progreso, leccion) {
   const item = buscarEstado(progreso, leccion.id);
   if (!item || item.estado === estadosLeccion.bloqueada) {
-    throw AppError.forbidden('LECCION_BLOQUEADA', 'Completa la lección anterior para desbloquear esta');
+    throw AppError.forbidden('LECCION_BLOQUEADA', 'Completa la lección anterior para desbloquear esta', {
+      cursoId: leccion.cursoId,
+    });
   }
   return item;
 }
