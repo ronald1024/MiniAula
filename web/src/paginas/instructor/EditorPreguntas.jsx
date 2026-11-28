@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useFetch } from '../../hooks/useFetch.js';
 import { crearPregunta, editarPregunta, eliminarPregunta, listarPreguntas } from '../../servicios/cuestionarios.js';
 import Alerta from '../../componentes/ui/Alerta.jsx';
@@ -47,6 +47,24 @@ function ListaPreguntas({ preguntas, editandoId, setEditandoId, alGuardar, alEli
   );
 }
 
+function EnlaceVolver() {
+  const ubicacion = useLocation();
+  const navegar = useNavigate();
+  const clase = 'text-sm font-semibold text-primario-700 hover:underline';
+  if (ubicacion.key === 'default') {
+    return (
+      <Link to="/instructor/cursos" className={clase}>
+        ← Mis cursos
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={() => navegar(-1)} className={clase}>
+      ← Volver al curso
+    </button>
+  );
+}
+
 export default function EditorPreguntas() {
   const { id } = useParams();
   const leccionId = Number(id);
@@ -74,9 +92,7 @@ export default function EditorPreguntas() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <Link to="/instructor/cursos" className="text-sm font-semibold text-primario-700 hover:underline">
-          ← Mis cursos
-        </Link>
+        <EnlaceVolver />
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Preguntas del cuestionario</h1>
         <p className="mt-1 text-sm text-slate-500">
           Preguntas de opción múltiple. La opción correcta solo la ves tú: a los estudiantes nunca les llega.
